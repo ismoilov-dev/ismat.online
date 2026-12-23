@@ -22,8 +22,25 @@
     document.dispatchEvent(new CustomEvent("sitelang", { detail: next }));
   }
 
+  // CS2 flashbang: a blinding white flash when stepping from the dark into the light.
+  function flashbang() {
+    var fb = document.querySelector(".flashbang");
+    if (!fb) return;
+    try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+    fb.classList.remove("pop");
+    void fb.offsetWidth; // force reflow so the animation restarts every time
+    fb.classList.add("pop");
+    setTimeout(function () { fb.classList.remove("pop"); }, 1400);
+  }
+  window.flashbang = flashbang;
+
   document.addEventListener("click", function (e) {
-    if (e.target.closest(".theme-toggle")) setTheme(root.dataset.theme === "dark" ? "light" : "dark", true);
+    if (e.target.closest(".theme-toggle")) {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      if (next === "light") flashbang();
+      setTheme(next, true);
+    }
+    if (e.target.closest(".cs2-note")) flashbang();
     if (e.target.closest(".lang-toggle")) setLang(root.dataset.lang === "en" ? "uz" : "en");
   });
 })();

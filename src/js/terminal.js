@@ -32,6 +32,8 @@ export function initTerminal(profile) {
       ["blog", L("so'nggi postlar", "latest posts")],
       ["ask <savol>", L("AI'dan men haqimda so'rash", "ask the AI about me")],
       ["contact", L("bog'lanish", "how to reach me")],
+      ["cs2", L("CS2 — ha, fanatman 🔸", "CS2 — yep, a fan 🔸")],
+      ["flashbang", L("💥 flash chiqarish", "💥 throw a flash")],
       ["lang uz|en", L("tilni almashtirish", "switch language")],
       ["clear", L("ekranni tozalash", "clear screen")]
     ].map(([c, d]) => `  <span class="hl">${esc(c.padEnd(16))}</span>${d}`).join("\n"),
@@ -99,6 +101,21 @@ export function initTerminal(profile) {
     echo: (_a, raw) => esc(raw),
 
     clear: () => { body.innerHTML = ""; return null; },
+
+    cs2: () => L(
+      `<span class="hl">CS2</span> — ha, kattagina fanat 🔸\n` +
+      `  <span class="hl">main map </span> Dust II\n` +
+      `  <span class="hl">qoida    </span> flash chiqsa — burilib ol\n` +
+      `  <span class="hl">vibe     </span> clutch > commit (ba'zan)\n\n` +
+      `<span class="dim">Dark→light qilib ko'r, yoki </span><span class="hl">flashbang</span> <span class="dim">deb yoz 💥</span>`,
+      `<span class="hl">CS2</span> — yeah, a big fan 🔸\n` +
+      `  <span class="hl">main map </span> Dust II\n` +
+      `  <span class="hl">rule     </span> flash out? turn away\n` +
+      `  <span class="hl">vibe     </span> clutch > commit (sometimes)\n\n` +
+      `<span class="dim">Flip dark→light, or type </span><span class="hl">flashbang</span> 💥`
+    ),
+
+    flashbang: () => { try { window.flashbang && window.flashbang(); } catch (e) {} return L("flash chiqdi 💥", "flash out 💥"); },
 
     history: () => past.map((c, i) => `${String(i + 1).padStart(3)}  ${esc(c)}`).join("\n")
   };
