@@ -11,14 +11,16 @@ content/projects/*.md     loyihalar (har biri alohida fayl)
 content/experience/*.md   ish tajribasi
 src/data/profile.json     profil: ism, rol, bio, men haqimda, havolalar, "hozir", texnologiyalar
 src/img/uploads/          admin paneldan yuklangan rasmlar
-templates/base.html       umumiy shablon (header, footer)
+templates/base.html       umumiy shablon (yon menyu, mobil panel, qidiruv)
+templates/cover.mjs       muqova: Qarshi ko'prigi, ikkilik soat
+templates/demos.mjs       loyiha postlaridagi jonli namunalar (tabwatch, attendance, map)
 src/css/style.css         dizayn (dark/light ranglar :root da)
-src/js/                   tema/til, Lab (terminal, AI chat)
+src/js/                   tema/til, bosh sahifa (home.js), qidiruv, Lab (terminal, AI chat)
 build.mjs                 hamma sahifalarni dist/ ga yig'adi
 dev.mjs                   lokal server + admin + avto-build
 ```
 
-Sahifalar: `/` (hero, ishlar, tajriba, blog, aloqa) · `/blog/` · `/blog/tag/<teg>/` · `/blog/<slug>/` · `/lab/`
+Sahifalar: `/` (profil, hikoyalar, bitta tasma: loyiha, ish joyi, natija, yozuv; `#work`, `#path`, `#result`, `#post` filtrlari) · `/blog/` · `/blog/tag/<teg>/` · `/blog/<slug>/` · `/lab/`
 
 Bo'sh bo'limlar (masalan, hali loyiha qo'shilmagan bo'lsa) bosh sahifada ko'rinmaydi.
 

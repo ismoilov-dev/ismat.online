@@ -54,7 +54,8 @@ collections:
       - { label: Sayt havolasi, name: url, widget: string, required: false }
       - { label: GitHub havolasi, name: repo, widget: string, required: false }
       - { label: "Hujjat / Swagger havolasi", name: docs, widget: string, required: false }
-      - { label: Muqova rasmi, name: cover, widget: image, required: false, hint: "Bo'lmasa gradient fon chiqadi" }
+      - { label: Muqova rasmi, name: cover, widget: image, required: false, hint: "Tasmada tavsif ostida chiqadi" }
+      - { label: "Jonli namuna", name: demo, widget: select, options: [tabwatch, attendance, map], required: false, hint: "Tasmada muqova o'rniga chiqadi" }
       - { label: Asosiy loyiha, name: featured, widget: boolean, default: false, hint: "Yoqilsa, kartochka kattaroq chiqadi" }
       - { label: Tartib raqami, name: order, widget: number, default: 10, value_type: int, hint: "Kichik raqam tepada turadi" }
       - { label: "Batafsil (ixtiyoriy)", name: body, widget: markdown, required: false }
@@ -91,6 +92,7 @@ collections:
         fields:
           - { label: Ism, name: name, widget: string }
           - { label: Shahar, name: city, widget: string, required: false }
+          - { label: "Avatar", name: avatar, widget: image, required: false, hint: "Bo'sh qolsa GitHub'dagi rasm olinadi" }
           - { label: Email, name: email, widget: string }
           - label: Havolalar
             name: links
@@ -125,7 +127,16 @@ collections:
             fields:
               - { label: uz, name: uz, widget: string }
               - { label: en, name: en, widget: string, required: false }
-          - label: "Natijalar (llms.txt uchun)"
+          - label: "Raqamlar (ism ostida)"
+            name: stats
+            widget: list
+            required: false
+            summary: "{{fields.value}} {{fields.uz}}"
+            fields:
+              - { label: Raqam, name: value, widget: string, hint: "Masalan: 100+" }
+              - { label: uz, name: uz, widget: string }
+              - { label: en, name: en, widget: string, required: false }
+          - label: "Natijalar"
             name: achievements
             widget: list
             required: false

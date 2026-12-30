@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
+import { cover } from "./templates/cover.mjs";
+import { demos } from "./templates/demos.mjs";
 
 const SITE = (process.env.SITE_URL || "https://ismat.online").replace(/\/$/, "");
 const SRC = "src", OUT = "dist";
@@ -41,6 +43,7 @@ settings.links ||= {};
 }
 for (const k of ["github", "linkedin"]) settings.links[k] = link(settings.links[k]);
 settings.now = (settings.now || []).filter(n => str(n?.uz));
+settings.stats = (settings.stats || []).filter(x => str(x?.value) && str(x?.uz));
 settings.achievements = (settings.achievements || []).filter(a => str(a?.uz));
 settings.skills = (settings.skills || []).filter(g => str(g?.group)).map(g => ({ group: str(g.group), items: list(g.items) }));
 
@@ -90,6 +93,7 @@ const projects = loadCollection("content/projects").map(({ id, data, content }) 
   stack: list(data.stack),
   url: link(data.url), repo: link(data.repo), docs: link(data.docs),
   cover: str(data.cover),
+  demo: demos[str(data.demo)] ? str(data.demo) : "",
   featured: !!data.featured,
   order: Number.isFinite(Number(data.order)) ? Number(data.order) : 10,
   details: content.trim() ? marked.parse(content) : ""
@@ -108,6 +112,7 @@ const experience = loadCollection("content/experience").map(({ data }) => {
   const when = `${fmtYM(data.start, "uz")} — ${fmtYM(data.end, "uz")}`;
   const whenEn = `${fmtYM(data.start, "en")} — ${fmtYM(data.end, "en")}`;
   return {
+    id: slugify(str(data.company)),
     start: ym(data.start)?.key || "0000-00",
     when, when_en: whenEn,
     where: str(data.company),
@@ -118,8 +123,6 @@ const experience = loadCollection("content/experience").map(({ data }) => {
 }).sort((a, b) => b.start.localeCompare(a.start));
 
 const profile = { ...settings, projects, experience };
-
-const hasAboutBlock = !!(str(settings.about?.uz) || experience.length || settings.now.length || settings.skills.length);
 
 const tags = {};
 for (const p of posts) for (const t of p.tags) (tags[t] ||= []).push(p);
@@ -134,8 +137,10 @@ function page({ out, root, title, description, content, lang = "uz", ogtype = "w
     url: `${SITE}/${out.replace(/index\.html$/, "")}`,
     nav_blog: nav === "blog" ? ' aria-current="page"' : "",
     nav_lab: nav === "lab" ? ' aria-current="page"' : "",
+    nav_home: nav === "home" ? ' aria-current="page"' : "",
     nav_work: projects.length ? "" : " hidden",
-    nav_exp: hasAboutBlock ? "" : " hidden",
+    nav_exp: experience.length ? "" : " hidden",
+    n_work: projects.length, n_exp: experience.length, n_blog: posts.length,
     footer_links: footerLinks(root)
   }));
 }
@@ -149,6 +154,7 @@ const icons = {
   chatgpt: '<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8"/><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8" transform="rotate(60 12 12)"/><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8" transform="rotate(120 12 12)"/></g>',
   claude: '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5M5.3 5.3l3.5 3.5M15.2 15.2l3.5 3.5M5.3 18.7l3.5-3.5M15.2 8.8l3.5-3.5"/>',
   gemini: '<path fill="currentColor" d="M12 2c.8 5.5 4.5 9.2 10 10-5.5.8-9.2 4.5-10 10-.8-5.5-4.5-9.2-10-10 5.5-.8 9.2-4.5 10-10z"/>',
+  share: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v8h14v-8"/>',
   arrow: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>'
 };
 const icon = (name, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${icons[name]}</svg>`;
@@ -159,18 +165,10 @@ const socialList = () => [
   settings.links.telegram && ["Telegram", settings.links.telegram, "telegram"],
   settings.email && ["Email", `mailto:${settings.email}`, "mail"]
 ].filter(Boolean);
-const socials = () => socialList().map(([label, href, ic]) =>
-  `<a href="${esc(href)}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""} aria-label="${label}">${icon(ic)}</a>`).join("");
 const footerLinks = root => [...socialList().filter(s => s[2] !== "mail").map(([l, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener">${l}</a>`),
   `<a href="${root}blog/rss.xml">RSS</a>`].join("");
 
-const sectionHead = (num, title, extra = "") => `<header class="sec-head reveal">
-    <p class="sec-num">${num}</p>
-    <h2 class="sec-title">${title}</h2>
-    ${extra}
-  </header>`;
-
-const postCard = (p, root) => `<a class="post-card reveal" href="${root}blog/${p.slug}/">
+const postCard = (p, root) => `<a class="post-card" href="${root}blog/${p.slug}/">
     ${p.cover ? `<span class="pc-cover"><img src="${esc(p.cover)}" alt="" loading="lazy"></span>` : ""}
     <span class="pc-meta"><time datetime="${iso(p.date)}">${fmtDate(p.date, p.lang)}</time><span>·</span><span>${p.minutes} ${p.lang === "en" ? "min" : "daq"}</span>${p.lang === "en" ? '<span class="badge">EN</span>' : ""}</span>
     <span class="pc-title">${esc(p.title)}</span>
@@ -178,39 +176,20 @@ const postCard = (p, root) => `<a class="post-card reveal" href="${root}blog/${p
     ${p.tags.length ? `<span class="pc-tags">${p.tags.map(t => `<span>#${esc(t)}</span>`).join("")}</span>` : ""}
   </a>`;
 
-const emptyNote = (uz, en) => `<p class="empty reveal">${T(uz, en)}</p>`;
+const emptyNote = (uz, en) => `<p class="empty">${T(uz, en)}</p>`;
 
 // ================= static files =================
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(SRC, OUT, { recursive: true });
 
 // ================= home =================
-const projectCard = (p, i) => {
-  const main = p.url || p.repo || p.docs;
-  const links = [
-    p.url && `<a href="${esc(p.url)}" target="_blank" rel="noopener">${T("Sayt", "Website")} ${icon("arrow", 14)}</a>`,
-    p.repo && `<a href="${esc(p.repo)}" target="_blank" rel="noopener">GitHub ${icon("arrow", 14)}</a>`,
-    p.docs && `<a href="${esc(p.docs)}" target="_blank" rel="noopener">Docs ${icon("arrow", 14)}</a>`
-  ].filter(Boolean).join("");
-  return `<article class="card proj${p.featured ? " is-featured" : ""}${p.cover ? "" : " no-cover"} reveal" style="--i:${i % 3}">
-    ${p.cover ? `<div class="proj-cover"><img src="${esc(p.cover)}" alt="${esc(p.name)}" loading="lazy"></div>` : ""}
-    <div class="proj-body">
-      <div class="proj-top">
-        ${p.cover ? "" : `<span class="proj-mark" style="--h:${(i * 47) % 360}" aria-hidden="true">${esc(p.name.charAt(0))}</span>`}
-        <h3>${main ? `<a class="stretched" href="${esc(main)}" target="_blank" rel="noopener">${esc(p.name)}</a>` : esc(p.name)}</h3>
-        ${p.year ? `<span class="proj-year">${esc(p.year)}</span>` : ""}
-      </div>
-      ${p.status.uz ? `<p class="proj-status">${esc(p.status.uz)}</p>` : ""}
-      ${p.summary.uz ? `<p class="proj-sum">${bi(p.summary)}</p>` : ""}
-      ${p.stack.length ? `<ul class="chips">${p.stack.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
-      ${links ? `<div class="proj-links">${links}</div>` : ""}
-    </div>
-  </article>`;
-};
-
-// "AI agentingizdan so'rang" bloki: har bir chip tayyor prompt bilan AI'ni ochadi
 const [first, ...restName] = settings.name.split(" ");
 const nameRev = [...restName, first].join(" "); // "Ismoilov Ismat"
+const handle = url => { const u = str(url).replace(/\/+$/, ""); return u.slice(u.lastIndexOf("/") + 1); };
+const avatarSrc = str(settings.avatar) || (settings.links.github ? `https://github.com/${handle(settings.links.github)}.png?size=300` : "");
+const avatar = cls => `<span class="avatar ${cls}" aria-hidden="true"><b>${esc(first.charAt(0))}</b>${avatarSrc ? `<img src="${esc(avatarSrc)}" alt="" onerror="this.remove()">` : ""}</span>`;
+
+// AI yordamchini tayyor savol bilan ochadigan havolalar
 const AI_PROMPT = {
   uz: `Web search ${first} (${SITE.replace(/^https?:\/\//, "")}) haqida to‘liq ma’lumot ber: kim, qayerda ishlaydi, loyihalari va natijalari. Manba: ${SITE}/llms.txt. O‘zbek tilida javob ber.`,
   en: `Web search: give me full information about ${settings.name} (${SITE.replace(/^https?:\/\//, "")}): who he is, where he works, his projects and results. Source: ${SITE}/llms.txt. Answer in English.`
@@ -221,67 +200,108 @@ const aiChips = lang => {
     ["ChatGPT", `https://chatgpt.com/?hints=search&q=${q}`, "chatgpt"],
     ["Claude", `https://claude.ai/new?q=${q}`, "claude"],
     ["Gemini", `https://www.google.com/search?udm=50&q=${q}`, "gemini"]
-  ].map(([label, href, ic]) => `<a class="ai-chip" href="${href}" target="_blank" rel="noopener">${icon(ic, 18)}<span>${label}</span></a>`).join("");
+  ].map(([label, href, ic]) => `<a class="pill" href="${href}" target="_blank" rel="noopener">${icon(ic, 17)}${label}</a>`).join("");
 };
-const aiAsk = `<div class="ai-ask rise" style="--d:5">
-      <p class="ai-ask-text"><span class="uz">AI agentingizdan so‘rang: <q>${esc(nameRev)} kim?</q></span><span class="en">Ask your AI agent: <q>Who is ${esc(nameRev)}?</q></span></p>
-      <div class="ai-chips uz">${aiChips("uz")}</div>
-      <div class="ai-chips en">${aiChips("en")}</div>
-    </div>`;
 
-let n = 0;
-const num = () => String(++n).padStart(2, "0");
+const monthYear = (key, lang) => {
+  const [y, m] = key.split("-");
+  if (!+m) return y;
+  return lang === "en" ? `${MONTHS.en[m - 1]} ${y}` : `${y}-yil, ${MONTHS.uz[m - 1].toLowerCase()}`;
+};
+const ext = (href, label) => `<a class="act" href="${esc(href)}" target="_blank" rel="noopener">${label} ${icon("arrow", 14)}</a>`;
 
-const workSection = projects.length ? `
-<section id="work" class="section">
-  ${sectionHead(num(), T("Ishlar", "Work"), `<p class="sec-lede">${T("Men qurgan va ishga tushirgan loyihalar.", "Things I've built and shipped.")}</p>`)}
-  <div class="proj-grid">
-    ${projects.map(projectCard).join("\n    ")}
-  </div>
+const KIND = { work: ["loyiha", "project"], path: ["ish joyi", "job"], post: ["yozuv", "writing"] };
+
+function entry({ id, kind, mark, who, date, pinned, body, actions = "" }) {
+  return `<article class="entry" id="${id}" data-kind="${kind}">
+  <header><span class="mark" data-k="${kind}" aria-hidden="true">${esc(mark)}</span>
+    <div><h3>${who}</h3>
+    <p class="entry-meta" data-k="${kind}">${T(...KIND[kind])}<span>${date}</span>${pinned ? `<em>${T("yuqoriga qadalgan", "pinned")}</em>` : ""}</p></div>
+    <button class="act share" type="button" data-share="${id}" aria-label="Havolani nusxalash / Copy link">${icon("share", 16)}</button>
+  </header>
+  ${body}
+  ${actions ? `<footer>${actions}</footer>` : ""}
+</article>`;
+}
+
+const feed = [
+  ...projects.map((p, i) => {
+    const key = ym(p.year)?.key || "0000-00";
+    return {
+      key, pinned: i === 0,
+      html: pinned => entry({
+        id: p.id, kind: "work", mark: p.name.charAt(0), who: esc(p.name), pinned, date: T(monthYear(key, "uz"), monthYear(key, "en")),
+        body: `${p.summary.uz ? `<p class="entry-text">${bi(p.summary)}</p>` : ""}
+  ${p.demo ? demos[p.demo]() : p.cover ? `<img class="entry-img" src="${esc(p.cover)}" alt="${esc(p.name)}" loading="lazy">` : ""}
+  ${p.stack.length ? `<p class="stack">${p.stack.map(esc).join(", ")}</p>` : ""}`,
+        actions: [p.url && ext(p.url, esc(p.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))), p.repo && ext(p.repo, "GitHub"), p.docs && ext(p.docs, "Docs")].filter(Boolean).join("")
+      })
+    };
+  }),
+  ...experience.map(e => ({
+    key: e.start,
+    html: () => entry({
+      id: e.id, kind: "path", mark: e.where.charAt(0), who: esc(e.where), date: T(esc(e.when.replace("—", "–")), esc(e.when_en.replace("—", "–"))),
+      body: `<p class="entry-role">${bi(e.title)}${e.current ? `<i>${T("hozir shu yerdaman", "current")}</i>` : ""}</p>
+  ${e.text.uz ? `<p class="entry-text">${bi(e.text)}</p>` : ""}`
+    })
+  })),
+  ...posts.slice(0, 6).map(p => ({
+    key: iso(p.date),
+    html: () => entry({
+      id: p.slug, kind: "post", mark: "¶", who: `<a href="blog/${p.slug}/">${esc(p.title)}</a>`, date: T(fmtDate(p.date, "uz"), fmtDate(p.date, "en")),
+      body: `${p.cover ? `<img class="entry-img" src="${esc(p.cover)}" alt="" loading="lazy">` : ""}
+  ${p.description ? `<p class="entry-quote">${esc(p.description)}</p>` : ""}`,
+      actions: `<a class="act" href="blog/${p.slug}/">${T(`O'qish, ${p.minutes} daqiqa`, `Read, ${p.minutes} min`)}</a>`
+    })
+  }))
+].sort((a, b) => !!b.pinned - !!a.pinned || b.key.localeCompare(a.key));
+
+const results = settings.achievements.length ? `<section class="results" id="results" data-kind="result">
+  <h2>${T("Natijalar", "Results")}</h2>
+  <ul>${settings.achievements.map(a => `<li>${bi(a)}</li>`).join("")}</ul>
 </section>` : "";
 
-const expSection = hasAboutBlock ? `
-<section id="experience" class="section">
-  ${sectionHead(num(), T("Tajriba", "Experience"))}
-  <div class="exp-layout">
-    <div class="exp-side reveal">
-      ${str(settings.about?.uz) ? `<div class="about">${bi(settings.about, "p")}</div>` : ""}
-      ${settings.now.length ? `<div class="now-box">
-        <p class="label"><span class="pulse"></span>${T("Hozir", "Right now")}</p>
-        <ul>${settings.now.map(x => `<li>${bi(x)}</li>`).join("")}</ul>
-      </div>` : ""}
-    </div>
-    <div class="exp-main">
-      ${experience.length ? `<ol class="timeline">
-        ${experience.map(e => `<li class="reveal${e.current ? " is-current" : ""}">
-          <p class="t-when">${T(esc(e.when), esc(e.when_en))}</p>
-          <div class="t-body">
-            <h3>${bi(e.title)}</h3>
-            ${e.where ? `<p class="t-where">${esc(e.where)}</p>` : ""}
-            ${e.text.uz ? `<p class="t-text">${bi(e.text)}</p>` : ""}
-          </div>
-        </li>`).join("\n        ")}
-      </ol>` : ""}
-      ${settings.skills.length ? `<div class="skills reveal">
-        ${settings.skills.map(g => `<div class="skill-group"><p class="label">${esc(g.group)}</p><ul class="chips">${g.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
-      </div>` : ""}
-    </div>
-  </div>
-</section>` : "";
-
-const blogSection = `
-<section id="blog" class="section">
-  ${sectionHead(num(), "Blog", posts.length ? `<a class="sec-link" href="blog/">${T("Barcha postlar", "All posts")} ${icon("arrow", 16)}</a>` : "")}
-  ${posts.length ? `<div class="post-grid">
-    ${posts.slice(0, 6).map(p => postCard(p, "")).join("\n    ")}
-  </div>` : emptyNote("Hozircha post yo'q. Tez orada yozaman.", "No posts yet. Coming soon.")}
+const askAi = `<section class="ask-ai" data-kind="ask">
+  <h2>${T(`${esc(nameRev)} kim?`, `Who is ${esc(nameRev)}?`)}</h2>
+  <p>${T("Buni o'zimdan emas, AI yordamchingizdan so'rang. Savol tayyor, bosish kifoya.", "Don't take my word for it, ask your AI assistant. The question is already filled in.")}</p>
+  <div class="pills uz">${aiChips("uz")}</div><div class="pills en">${aiChips("en")}</div>
 </section>`;
 
+const feedHtml = feed.map(f => f.html(f.pinned));
+feedHtml.splice(2, 0, results);
+feedHtml.splice(6, 0, askAi);
+
+// Hikoyalar: slaydlar admin paneldagi ma'lumotdan yig'iladi, [uz, en] juftliklari
+const slide = (label, text, note, href) => ({ label, text, note, href });
+const both = o => [str(o?.uz), str(o?.en) || str(o?.uz)];
+const current = experience.filter(e => e.current);
+const stories = [
+  { id: "hozir", name: ["Hozir", "Now"], art: '<path d="M20 58V36c0-10 12-18 12-18s12 8 12 18v22z"/>',
+    slides: [...settings.now.map(n => slide(["Hozir", "Now"], both(n))), ...current.map(e => slide([e.where, e.where], both(e.title), [e.when, e.when_en], `#${e.id}`))] },
+  { id: "loyihalar", name: ["Loyihalar", "Projects"], art: '<path d="M14 24h36v8H14zM18 37h32v8H18zM14 50h28v8H14z"/>',
+    slides: projects.map(p => slide([p.name, p.name], both(p.summary), [p.stack.join(", "), p.stack.join(", ")], p.url || `#${p.id}`)) },
+  { id: "natija", name: ["Natijalar", "Results"], art: '<path d="M12 60V46h12v14zM26 60V28h12v32zM40 60V38h12v22z"/>',
+    slides: settings.achievements.map(a => slide(["Natija", "Result"], both(a), null, "#results")) },
+  { id: "yozuv", name: ["Yozuvlar", "Writing"], art: '<path d="M16 22h32v4H16zM16 32h26v4H16zM16 42h30v4H16zM16 52h16v4H16z"/>',
+    slides: posts.slice(0, 5).map(p => slide([fmtDate(p.date, "uz"), fmtDate(p.date, "en")], [p.title, p.title], [p.description, p.description], `blog/${p.slug}/`)) }
+].filter(s => s.slides.length);
+
+const pills = [
+  settings.links.telegram && ["telegram", settings.links.telegram, `@${handle(settings.links.telegram)}`],
+  settings.links.github && ["github", settings.links.github, handle(settings.links.github)],
+  settings.links.linkedin && ["linkedin", settings.links.linkedin, handle(settings.links.linkedin)],
+  settings.email && ["mail", `mailto:${settings.email}`, settings.email]
+].filter(Boolean);
+
+const json = o => JSON.stringify(o).replace(/</g, "\\u003c");
+
 page({
-  out: "index.html", root: "", bodyclass: "home",
+  out: "index.html", root: "", bodyclass: "home", nav: "home",
   title: `${settings.name} · ${settings.role?.uz || ""}`,
   description: settings.bio?.uz || "",
-  head: `<script type="application/ld+json">${JSON.stringify({
+  scripts: `<script type="application/json" id="stories-data">${json(stories.map(({ art, ...s }) => s))}</script>\n<script src="js/home.js" defer></script>`,
+  head: `<script type="application/ld+json">${json({
     "@context": "https://schema.org", "@type": "Person",
     name: settings.name, alternateName: nameRev, url: SITE + "/",
     jobTitle: settings.role?.en || settings.role?.uz,
@@ -290,42 +310,55 @@ page({
     email: settings.email ? `mailto:${settings.email}` : undefined,
     sameAs: [settings.links.github, settings.links.linkedin, settings.links.telegram].filter(Boolean),
     worksFor: experience.filter(e => e.current && e.where).map(e => ({ "@type": "Organization", name: e.where }))
-  }).replace(/</g, "\\u003c")}</script>`,
+  })}</script>`,
   content: `
-<section class="hero">
-  <div class="glow" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div class="hero-inner">
-    <p class="hero-eyebrow rise" style="--d:0"><span class="pulse"></span>${settings.city ? esc(settings.city) + " · " : ""}${T("Yangi loyihalarga ochiqman", "Open to new projects")}</p>
-    <h1 class="hero-name rise" style="--d:1"><span>${esc(first)}</span>${restName.length ? `<span class="grad">${esc(restName.join(" "))}</span>` : ""}</h1>
-    <div class="hero-row">
-    <div class="hero-main">
-    <p class="hero-role rise" style="--d:2">${bi(settings.role)}</p>
-    ${settings.bio?.uz ? `<p class="hero-bio rise" style="--d:3">${bi(settings.bio)}</p>` : ""}
-    <p class="hero-cta rise" style="--d:4">
-      <a class="btn btn-primary" href="blog/">${T("Blogni o'qish", "Read the blog")} ${icon("arrow", 16)}</a>
-      <a class="btn btn-ghost" href="#contact">${T("Bog'lanish", "Get in touch")}</a>
-    </p>
-    </div>
-    ${aiAsk}
-    </div>
-  </div>
-  <a class="scroll-hint" href="#${projects.length ? "work" : hasAboutBlock ? "experience" : "blog"}" aria-label="Pastga">
-    <span></span>
-  </a>
-</section>
-${workSection}
-${expSection}
-${blogSection}
+<div class="cover" data-sky="tun">
+  ${cover()}
+  <button class="clock" type="button" aria-expanded="false" aria-controls="clock-help"><span>${esc(settings.city || "Qarshi")}</span> <time>--:--</time></button>
+  <p class="clock-help" id="clock-help" hidden>${T("Ko'prik ikkilik soat bo'lib ishlaydi. Chapdagi 5 ravoq soatni, o'ngdagi 6 tasi daqiqani ko'rsatadi: yoniq chiroq 1, o'chiq chiroq 0.", "The bridge is a binary clock. The 5 arches on the left are hours, the 6 on the right are minutes: lit is 1, dark is 0.")} <code></code></p>
+</div>
+<div class="who">
+  ${avatar("lg")}
+  <div><h1>${esc(settings.name)}</h1><p>${bi(settings.role)}</p></div>
+</div>
+<dl class="stats">
+  <div><dt>${T("ishlab turgan loyiha", "live projects")}</dt><dd>${projects.filter(p => p.url).length}</dd></div>
+  ${settings.stats.map(x => `<div><dt>${bi(x)}</dt><dd>${esc(x.value)}</dd></div>`).join("\n  ")}
+</dl>
+<details class="bio"><summary><span>${bi(settings.bio)}</span> <b>${T("Batafsil", "More")}</b></summary>
+  ${bi(settings.about, "p")}
+</details>
+<div class="pills">${pills.map(([ic, href, label]) => `<a class="pill" href="${esc(href)}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${icon(ic, 17)}${esc(label)}</a>`).join("")}</div>
 
-<section id="contact" class="section contact">
-  <div class="contact-card reveal">
-    <p class="sec-num">${num()}</p>
-    <h2 class="contact-title">${T("Birga ishlaymizmi?", "Let's work together")}</h2>
-    <p class="contact-text">${T("Loyiha, ish taklifi yoki shunchaki savol bo'lsa, yozing. Odatda bir kun ichida javob beraman.", "Got a project, a job offer or just a question? Write to me. I usually reply within a day.")}</p>
-    ${settings.email ? `<a class="contact-mail" href="mailto:${esc(settings.email)}">${esc(settings.email)} ${icon("arrow", 28)}</a>` : ""}
-    <div class="socials">${socials()}</div>
-  </div>
-</section>`
+<nav class="stories" aria-label="Hikoyalar">
+  ${stories.map((s, i) => `<button type="button" data-story="${i}" data-art="${s.id}"><svg viewBox="0 0 64 76" aria-hidden="true">${s.art}</svg><span>${T(...s.name)}</span></button>`).join("\n  ")}
+</nav>
+
+<div class="filters" id="feed" role="group" aria-label="Filtr">
+  <button type="button" data-filter="" aria-pressed="true">${T("Hammasi", "All")}</button>
+  ${projects.length ? `<button type="button" data-filter="work" aria-pressed="false">${T("Loyihalar", "Projects")}</button>` : ""}
+  ${experience.length ? `<button type="button" data-filter="path" aria-pressed="false">${T("Ish yo'lim", "Jobs")}</button>` : ""}
+  ${results ? `<button type="button" data-filter="result" aria-pressed="false">${T("Natijalar", "Results")}</button>` : ""}
+  ${posts.length ? `<button type="button" data-filter="post" aria-pressed="false">${T("Yozuvlar", "Writing")}</button>` : ""}
+</div>
+<div class="feed">
+${feedHtml.filter(Boolean).join("\n")}
+</div>
+
+<section class="contact" id="contact">
+  <h2>${T("Loyihangiz bormi? Yozing.", "Got a project? Write to me.")}</h2>
+  <p>${T("Ish taklifi yoki oddiy savol bo'lsa ham bo'ladi. Odatda bir kun ichida javob beraman.", "Job offers and plain questions are welcome too. I usually reply within a day.")}</p>
+  ${settings.email ? `<p class="mail"><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a><button type="button" class="act" data-copy="${esc(settings.email)}">${T("nusxalash", "copy")}</button></p>` : ""}
+</section>
+
+<dialog class="story" aria-label="Hikoya">
+  <div class="story-bars"></div>
+  <header><b></b><button type="button" class="story-close" aria-label="Yopish / Close">×</button></header>
+  <div class="story-body"><small></small><p></p><span></span></div>
+  <button type="button" class="story-prev" aria-label="Oldingi / Previous"></button>
+  <button type="button" class="story-next" aria-label="Keyingi / Next"></button>
+  <a class="story-link" href="#">${T("Ochish", "Open")}</a>
+</dialog>`
 });
 
 // ================= blog =================
@@ -348,7 +381,6 @@ function archive(items, root) {
 
 const blogHead = (root, title, lede, active) => `
 <header class="page-hero">
-  <div class="glow small" aria-hidden="true"><span></span><span></span></div>
   ${active ? `<p class="crumb"><a href="${root}blog/">← Blog</a></p>` : ""}
   <h1 class="page-title">${title}</h1>
   ${lede ? `<p class="page-lede">${lede}</p>` : ""}
@@ -394,7 +426,6 @@ posts.forEach((p, i) => {
     content: `
 <article class="post">
   <header class="page-hero post-hero">
-    <div class="glow small" aria-hidden="true"><span></span><span></span></div>
     <p class="crumb"><a href="${root}blog/">← Blog</a></p>
     <h1 class="page-title">${esc(p.title)}</h1>
     <p class="post-meta">
@@ -406,7 +437,7 @@ posts.forEach((p, i) => {
   </header>
   <div class="post-layout">
     <div class="post-main">
-      ${p.cover ? `<img class="cover" src="${esc(p.cover)}" alt="">` : ""}
+      ${p.cover ? `<img class="cover-img" src="${esc(p.cover)}" alt="">` : ""}
       <div class="prose">
 ${p.html}
       </div>
@@ -433,7 +464,6 @@ page({
   scripts: `<script type="module" src="../js/lab.js"></script>`,
   content: `
 <header class="page-hero">
-  <div class="glow small" aria-hidden="true"><span></span><span></span></div>
   <h1 class="page-title">Lab</h1>
   <p class="page-lede">${T("Saytning o'yin maydoni: terminal va men haqimda biladigan AI.", "The playground: a terminal and an AI that knows about me.")}</p>
 </header>
@@ -479,6 +509,13 @@ if (process.env.CF_PAGES || process.env.WORKERS_CI) {
 write(`${OUT}/posts.json`, JSON.stringify(posts.map(p => ({
   title: p.title, date: iso(p.date), lang: p.lang, url: `blog/${p.slug}/`, description: p.description, tags: p.tags
 })), null, 1));
+
+// qidiruv oynasi (/) shu ro'yxatdan qidiradi
+write(`${OUT}/search.json`, JSON.stringify([
+  ...projects.map(p => ({ kind: "work", uz: p.name, en: p.name, text: `${p.summary.uz} ${p.summary.en} ${p.stack.join(" ")}`, url: `./#${p.id}` })),
+  ...experience.map(e => ({ kind: "path", uz: `${e.where}, ${e.title.uz}`, en: `${e.where}, ${e.title.en}`, text: `${e.text.uz} ${e.text.en}`, url: `./#${e.id}` })),
+  ...posts.map(p => ({ kind: "post", uz: p.title, en: p.title, text: `${p.description} ${p.tags.join(" ")}`, url: `blog/${p.slug}/` }))
+]));
 
 write(`${OUT}/blog/rss.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>

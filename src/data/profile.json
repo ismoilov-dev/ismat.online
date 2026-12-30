@@ -23,16 +23,28 @@
   "email": "ismatismoilov709@gmail.com",
   "achievements": [
     {
-      "uz": "Shogirdlari bilan AI Hackathon (Qarshi bosqichi)da 3-o‘rin",
-      "en": "3rd place at the AI Hackathon (Karshi stage) together with his students"
+      "uz": "AI Hackathon, Qarshi bosqichi: shogirdlar bilan 3-o'rin",
+      "en": "AI Hackathon, Qarshi stage: 3rd place with a team of students"
     },
     {
-      "uz": "Onlayn va oflayn formatda 100 dan ortiq dars o‘tgan",
-      "en": "Has taught 100+ lessons, online and offline"
+      "uz": "Onlayn va oflayn 100 dan ortiq dars",
+      "en": "100+ lessons taught, online and offline"
     },
     {
-      "uz": "MacWin Education'da Python bo‘yicha 100 ga yaqin o‘quvchiga dars beradi",
-      "en": "Teaches Python to nearly 100 students at MacWin Education"
+      "uz": "MacWin Education'da Python bo'yicha 100 ga yaqin o'quvchi",
+      "en": "Nearly 100 Python students at MacWin Education"
+    }
+  ],
+  "stats": [
+    {
+      "value": "100+",
+      "uz": "o'tilgan dars",
+      "en": "lessons taught"
+    },
+    {
+      "value": "100+",
+      "uz": "o'quvchi",
+      "en": "students"
     }
   ]
 }

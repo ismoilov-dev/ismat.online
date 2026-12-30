@@ -1,4 +1,4 @@
-// Small page helpers: copy buttons on code blocks, gentle reveal on scroll.
+// Copy buttons, contents highlight, search window.
 (function () {
   document.querySelectorAll(".prose pre").forEach(function (pre) {
     var btn = document.createElement("button");
@@ -30,15 +30,74 @@
     Object.keys(byId).forEach(function (id) { var h = document.getElementById(id); if (h) spy.observe(h); });
   }
 
-  var items = document.querySelectorAll(".reveal");
-  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    items.forEach(function (el) { el.classList.add("in"); });
-    return;
-  }
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  var en = function () { return document.documentElement.dataset.lang === "en"; };
+  var toast = document.querySelector(".toast"), hide;
+  function copy(text) {
+    navigator.clipboard.writeText(text).then(function () {
+      toast.textContent = en() ? "Copied" : "Nusxalandi";
+      toast.classList.add("on");
+      clearTimeout(hide);
+      hide = setTimeout(function () { toast.classList.remove("on"); }, 1600);
     });
-  }, { rootMargin: "0px 0px -8% 0px" });
-  items.forEach(function (el) { io.observe(el); });
+  }
+  document.addEventListener("click", function (e) {
+    var c = e.target.closest("[data-copy]"), s = e.target.closest("[data-share]");
+    if (c) copy(c.dataset.copy);
+    if (s) copy(location.origin + location.pathname + "#" + s.dataset.share);
+  });
+
+  var finder = document.querySelector(".finder"), input = finder.querySelector("input"), out = finder.querySelector("ul");
+  var index = null, sel = 0, hits = [];
+  var kind = { work: ["loyiha", "project"], path: ["ish joyi", "job"], post: ["yozuv", "writing"], page: ["sahifa", "page"] };
+  var pages = [
+    { kind: "page", uz: "Terminal va AI chat", en: "Terminal and AI chat", text: "lab ask claude", url: "lab/" },
+    { kind: "page", uz: "Barcha yozuvlar", en: "All writing", text: "blog", url: "blog/" },
+    { kind: "page", uz: "Bog'lanish", en: "Contact", text: "email telegram aloqa", url: "./#contact" }
+  ];
+  var norm = function (s) { return s.toLowerCase().replace(/[\u2018\u2019\u02bb\u02bc`']/g, ""); };
+  function list() {
+    var words = norm(input.value).split(/\s+/).filter(Boolean);
+    hits = (index || []).concat(pages).filter(function (x) {
+      var hay = norm(x.uz + " " + x.en + " " + x.text);
+      return words.every(function (w) { return hay.indexOf(w) > -1; });
+    }).slice(0, 9);
+    sel = 0;
+    out.innerHTML = "";
+    hits.forEach(function (x, i) {
+      var li = document.createElement("li"), a = document.createElement("a"), k = document.createElement("small");
+      a.href = finder.dataset.root + x.url;
+      a.textContent = en() ? x.en : x.uz;
+      k.textContent = kind[x.kind][en() ? 1 : 0];
+      a.appendChild(k);
+      a.className = i ? "" : "sel";
+      li.appendChild(a);
+      out.appendChild(li);
+    });
+    if (!hits.length) out.innerHTML = "<li>" + (en() ? "Nothing found" : "Hech narsa topilmadi") + "</li>";
+  }
+  function open() {
+    if (finder.open) return;
+    input.value = "";
+    input.placeholder = en() ? "Project, job, topic..." : "Loyiha, ish joyi, mavzu...";
+    finder.showModal();
+    list();
+    if (!index) fetch(finder.dataset.root + "search.json").then(function (r) { return r.json(); }).then(function (d) { index = d; list(); }).catch(function () {});
+  }
+  document.querySelector(".search-open").addEventListener("click", open);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && !document.querySelector("dialog[open]")) { e.preventDefault(); open(); }
+  });
+  input.addEventListener("input", list);
+  input.addEventListener("keydown", function (e) {
+    var links = out.querySelectorAll("a");
+    if (!links.length) return;
+    if (e.key === "Enter") { e.preventDefault(); links[sel].click(); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    links[sel].className = "";
+    sel = (sel + (e.key === "ArrowDown" ? 1 : links.length - 1)) % links.length;
+    links[sel].className = "sel";
+    links[sel].scrollIntoView({ block: "nearest" });
+  });
+  finder.addEventListener("click", function (e) { if (e.target === finder || e.target.closest("a")) finder.close(); });
 })();

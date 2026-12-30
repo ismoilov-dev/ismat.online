@@ -17,6 +17,7 @@ stack:
   - PostgreSQL
 url: tester.lesson24.uz
 cover: ""
+demo: tabwatch
 featured: true
 order: 1
 ---

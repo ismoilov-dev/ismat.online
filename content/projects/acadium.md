@@ -15,7 +15,8 @@ stack:
   - Go
   - React
   - TypeScript
-url: acadium.lesson24.uz
+url: acadium.uz
+demo: attendance
 featured: true
 order: 2
 ---
