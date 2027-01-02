@@ -5,14 +5,19 @@
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var put = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
 
-  root.dataset.theme = get("theme") || "dark";
+  var bar = document.querySelector('meta[name="theme-color"]');
+  function paint(theme) {
+    root.dataset.theme = theme;
+    if (bar) bar.content = theme === "light" ? "#e4ebe8" : "#0b0c10";
+  }
+  paint(get("theme") === "light" ? "light" : "dark");
 
   var lang = get("lang");
   if (lang !== "uz" && lang !== "en") lang = (navigator.language || "").indexOf("en") === 0 ? "en" : "uz";
   root.dataset.lang = lang;
 
   function setTheme(theme, store) {
-    root.dataset.theme = theme;
+    paint(theme);
     if (store) put("theme", theme);
   }
 

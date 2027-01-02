@@ -1,11 +1,22 @@
-/* Bosh sahifa: portret orqada qotib turadi, matn uning oldidan o'tadi. Har doim tungi rangda. */
+/* Bosh sahifa: portret orqada qotib turadi, matn uning oldidan o'tadi. Asosiy ranglar tungi, kunduzgisi [data-theme="light"] da. */
 .home {
   --bg: #0b0c10; --surface: #16181f; --surface-2: rgba(255, 255, 255, .1);
   --text: #f3f4f7; --text-2: #cdd0d9; --muted: #a3a8b5; --line: rgba(255, 255, 255, .14);
   --accent: #f2ae49; --on-accent: #1d1405; --brick: #e58a61; --live: #52c4b4;
+  --pane: linear-gradient(150deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 45%), rgba(17, 18, 24, .5);
+  --pane-edge: inset 0 1px 0 rgba(255, 255, 255, .4), inset 1px 0 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(255, 255, 255, .1), inset 0 0 26px rgba(255, 255, 255, .05), 0 26px 60px rgba(0, 0, 0, .38);
+  --hover: rgba(255, 255, 255, .2); --well: rgba(8, 9, 12, .62);
   color-scheme: dark; overflow-x: clip;
 }
-.home .top .tools .theme-toggle { display: none; }
+[data-theme="light"] .home {
+  --bg: #e4ebe8; --surface: #f6f9f7; --surface-2: rgba(20, 37, 42, .09);
+  --text: #14252a; --text-2: #33474d; --muted: #4f6267; --line: rgba(20, 37, 42, .16);
+  --accent: #994410; --on-accent: #fff; --brick: #b1502a; --live: #14746a;
+  --pane: linear-gradient(150deg, rgba(255, 255, 255, .6), rgba(255, 255, 255, .22) 45%), rgba(240, 246, 243, .6);
+  --pane-edge: inset 0 1px 0 #fff, inset 1px 0 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(20, 37, 42, .1), 0 24px 54px rgba(20, 37, 42, .2);
+  --hover: rgba(20, 37, 42, .16); --well: rgba(255, 255, 255, .62);
+  color-scheme: light;
+}
 .home .sheet { max-width: none; padding: 0; }
 .home main { position: relative; z-index: 1; }
 .home section { position: relative; max-width: 1240px; margin: 0 auto; padding: 0 32px; }
@@ -13,11 +24,14 @@
 .scene { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: radial-gradient(60% 60% at 50% 38%, #4b4d5a, #0b0c10); pointer-events: none; }
 .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
 .scene img { position: absolute; left: 50%; bottom: 0; translate: -50%; height: 100%; max-width: none; }
+[data-theme="light"] .scene { background: radial-gradient(60% 60% at 50% 38%, #fff, #dde6e2); }
+[data-theme="light"] .scene img { -webkit-mask-image: linear-gradient(#000 64%, transparent 84%); mask-image: linear-gradient(#000 64%, transparent 84%); }
 .gl .scene canvas { display: block; }
 .gl .scene img { display: none; }
 
 .glass { display: inline-block; font-weight: 800; line-height: 1; white-space: nowrap; letter-spacing: -.035em; color: rgba(255, 255, 255, .88); }
-.gl .glass { color: transparent; }
+[data-theme="light"] .glass { color: #a5501f; }
+.gl .glass { color: transparent !important; }
 
 .act-top { min-height: 155vh; }
 .act-top h1 { position: absolute; left: 50%; translate: -50%; width: 100vw; top: calc(100vh - 1em - 88px); font-size: min(12.6vw, 26vh); display: flex; justify-content: center; gap: .24em; line-height: 1; letter-spacing: normal; }
@@ -25,7 +39,7 @@
 
 .home h2 { font-size: clamp(58px, 15vw, 220px); line-height: 1; text-align: center; letter-spacing: normal; }
 .col { width: min(560px, 100%); display: grid; gap: 34vh; perspective: 1400px; }
-.card { padding: 28px 30px; border-radius: 30px; background: linear-gradient(150deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .03) 45%), rgba(17, 18, 24, .5); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 1px 0 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(255, 255, 255, .1), inset 0 0 26px rgba(255, 255, 255, .05), 0 26px 60px rgba(0, 0, 0, .38); scroll-margin-top: 110px; }
+.card { padding: 28px 30px; border-radius: 30px; background: var(--pane); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--pane-edge); scroll-margin-top: 110px; }
 .card p { color: var(--text-2); }
 .card h3 { font-size: 34px; }
 .card .role { margin: 4px 0 14px; font-size: 19px; font-weight: 600; color: var(--text); }
@@ -33,7 +47,7 @@
 .when i { margin-left: 10px; font-style: normal; color: var(--live); }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .act { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 17px; border-radius: 22px; background: var(--surface-2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); font-size: 16px; font-weight: 500; color: var(--text); }
-.act:hover { background: rgba(255, 255, 255, .2); }
+.act:hover { background: var(--hover); }
 
 .act-about { padding-bottom: 50vh !important; }
 .act-about .col { gap: 15vh; }
@@ -62,7 +76,7 @@
 .note { display: grid; align-content: start; gap: 12px; min-height: 190px; }
 .note time { color: var(--accent); font-size: 16px; }
 .note b { font-size: 22px; line-height: 1.3; }
-.note:hover { background-color: rgba(60, 62, 76, .55); }
+.note:hover { background-color: var(--hover); }
 
 .act-contact { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 30px; padding-bottom: 30px !important; perspective: 1400px; }
 .act-contact h2 { font-size: clamp(58px, 11vw, 160px); }
@@ -72,7 +86,7 @@
 .mail a { font-size: clamp(18px, 2.6vw, 25px); font-weight: 600; color: var(--accent); overflow-wrap: anywhere; }
 .home .site-footer { position: relative; z-index: 1; margin: 0; padding: 20px 32px 30px; border: 0; color: var(--muted); }
 
-.demo { padding: 20px 22px; border-radius: 19px; background: rgba(8, 9, 12, .62); }
+.demo { padding: 20px 22px; border-radius: 19px; background: var(--well); }
 .demo-note { font-size: 14.5px; color: var(--muted); }
 .quiz { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
 .quiz > :not(.proctor) { grid-column: 1; }
@@ -119,7 +133,8 @@
   .act-top .lead > :last-child:not(:first-child) { display: none; }
   .home h2 { font-size: clamp(46px, 18vw, 130px); }
   .col { gap: 30vh; margin-left: auto !important; margin-right: auto !important; }
-  .card { padding: 22px 20px; border-radius: 26px; background-color: rgba(14, 15, 20, .62); }
+  .card { padding: 22px 20px; border-radius: 26px; }
+  :root:not([data-theme="light"]) .card { background-color: rgba(14, 15, 20, .62); }
   .card h3 { font-size: 28px; }
   .work { padding: 10px 10px 22px; }
   .work > :not(.shot, .demo, img) { margin-left: 11px; margin-right: 11px; }
