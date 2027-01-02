@@ -8,7 +8,13 @@ export { Visits } from "./visits.js";
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url), { pathname } = url;
+    // bitta manzil: https://ismat.online
+    if (/^(www\.)?ismat\.online$/.test(url.hostname) && (url.protocol === "http:" || url.hostname.startsWith("www."))) {
+      url.protocol = "https:";
+      url.hostname = "ismat.online";
+      return Response.redirect(url.href, 308);
+    }
     const next = () => pathname === "/admin/api/stats" ? stats(request, env)
       : pathname === "/admin/api/import" ? load(request, env) : env.ASSETS.fetch(request);
 
