@@ -4,20 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Admin · ismat.online</title>
+<title>Boshqaruv · ismat.online</title>
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght,CRSV,SHRP@400..800,0,0..100&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="admin.css">
+<script src="../js/theme.js"></script>
+<script src="admin.js" defer></script>
 </head>
-<body>
-<script>
-// HTTP (secure bo'lmagan) sahifada crypto.randomUUID yo'q — Decap CMS uchun polyfill
-if (window.crypto && typeof crypto.randomUUID !== "function") {
-  crypto.randomUUID = function () {
-    var b = crypto.getRandomValues(new Uint8Array(16));
-    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
-    var h = Array.from(b, function (x) { return x.toString(16).padStart(2, "0"); }).join("");
-    return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
-  };
-}
-</script>
-<script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+<body class="admin">
+<div class="layout">
+<header class="side">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path class="b1" d="M2 30V14C2 7 16 1 16 1s14 6 14 13v16z"/><path class="b2" d="M11 30V19c0-4 5-7 5-7s5 3 5 7v11z"/></svg>Boshqaruv</a>
+  <nav class="nav" aria-label="Bo'limlar">
+    <a href="#" data-view=""><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Tashriflar</a>
+    <a href="#posts" data-view="posts"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Postlar<small id="n-posts"></small></a>
+    <a href="#devices" data-view="devices"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2"/></svg>Qurilmalar<small id="n-devices"></small></a>
+    <p>Tahrirlash</p>
+    <a href="cms/#/collections/projects"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18"/></svg>Loyihalar</a>
+    <a href="cms/#/collections/experience"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 8h16v11H4zM9 8V5h6v3"/></svg>Ish joylari</a>
+    <a href="cms/#/collections/settings/entries/profile"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c1-4 4-5 8-5s7 1 8 5"/></svg>Profil</a>
+  </nav>
+  <div class="tools">
+    <a class="tool" href="../">Saytni ochish</a>
+    <a class="tool" href="logout">Chiqish</a>
+    <button class="theme-toggle" type="button" aria-label="Yorug' / qorong'i">
+      <svg class="moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+    </button>
+  </div>
+</header>
+
+<div class="page">
+<main>
+  <p class="notice" id="notice" hidden></p>
+
+  <section data-panel="">
+    <div class="head"><h1>Tashriflar</h1><p id="since"></p></div>
+    <dl class="totals" id="totals"></dl>
+    <div class="controls">
+      <div class="seg" id="range" role="group" aria-label="Davr">
+        <button type="button" data-v="daily" aria-pressed="true">Kunlik</button>
+        <button type="button" data-v="monthly" aria-pressed="false">Oylik</button>
+        <button type="button" data-v="yearly" aria-pressed="false">Yillik</button>
+      </div>
+      <div class="seg" id="metric" role="group" aria-label="Nima hisoblansin">
+        <button type="button" data-v="u" aria-pressed="true">Qurilmalar</button>
+        <button type="button" data-v="v" aria-pressed="false">Ko'rishlar</button>
+      </div>
+    </div>
+    <figure class="chart">
+      <figcaption id="chart-title"></figcaption>
+      <div class="plot" id="plot"></div>
+      <div class="tip" id="tip" hidden><b></b><span></span></div>
+      <details><summary>Jadval ko'rinishi</summary><table><thead><tr><th>Davr</th><th class="num">Qurilmalar</th><th class="num">Ko'rishlar</th></tr></thead><tbody id="chart-rows"></tbody></table></details>
+    </figure>
+    <div class="pair">
+      <div><h2>Eng ko'p ochilgan sahifalar</h2><ol class="ranks" id="top-pages"></ol></div>
+      <div><h2>Qayerdan kelishgan</h2><ol class="ranks" id="top-refs"></ol></div>
+    </div>
+  </section>
+
+  <section data-panel="posts" hidden>
+    <div class="head"><h1>Postlar</h1><a class="cta" href="cms/#/collections/blog/new">Yangi post</a></div>
+    <input class="filter" id="post-filter" type="search" placeholder="Sarlavha yoki teg bo'yicha qidirish" aria-label="Post qidirish">
+    <ul class="posts" id="post-list"></ul>
+  </section>
+
+  <section data-panel="devices" hidden>
+    <div class="head"><h1>Qurilmalar</h1><p>Har bir brauzer bitta qurilma hisoblanadi</p></div>
+    <div class="scroll"><table class="devices"><thead><tr><th>ID</th><th>Qurilma</th><th>Joy</th><th>Birinchi kelgan</th><th>Oxirgi marta</th><th class="num">Kun</th><th class="num">Ko'rish</th></tr></thead><tbody id="device-rows"></tbody></table></div>
+  </section>
+</main>
+</div>
+</div>
+
+<nav class="tabbar" aria-label="Mobil">
+  <a href="#" data-view=""><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Tashriflar</a>
+  <a href="#posts" data-view="posts"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Postlar</a>
+  <a href="#devices" data-view="devices"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M7 3h10v18H7zM11 18h2"/></svg>Qurilmalar</a>
+  <a href="cms/"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Tahrirlash</a>
+</nav>
 </body>
 </html>

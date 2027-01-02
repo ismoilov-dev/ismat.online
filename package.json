@@ -7,6 +7,7 @@
     "dev": "node dev.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "gray-matter": "^4.0.3",
     "marked": "^14.1.4"
   },

@@ -9,6 +9,7 @@ local_backend: true
 locale: en
 site_url: https://ismat.online
 display_url: https://ismat.online
+logo_url: /img/icon.svg
 media_folder: src/img/uploads
 public_folder: /img/uploads
 

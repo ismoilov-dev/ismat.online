@@ -35,6 +35,10 @@ Bo'sh bo'limlar (masalan, hali loyiha qo'shilmagan bo'lsa) bosh sahifada ko'rinm
 | **Tajriba** | lavozim (uz/en), kompaniya, boshlangan/tugagan sana (`2024-09`, hozir ishlasangiz bo'sh), tavsif |
 | **Sozlamalar → Profil** | ism, rol, bio, men haqimda, email, GitHub/LinkedIn/Telegram, "hozir" ro'yxati, texnologiyalar |
 
+`/admin/` ochilganda tashriflar (kunlik, oylik, yillik), postlar ro'yxati va qurilmalar ko'rinadi. Tahrirlash oynasi (Decap CMS) `/admin/cms/` da.
+
+Tashriflar: `netlify/functions/hit.mjs` har bir brauzerga `did` cookie'sida tasodifiy ID beradi va Netlify Blobs'ga yozadi, `stats.mjs` hisobotni yig'adi. Ism va IP saqlanmaydi. Statistika Netlify'da ishlaydi, `npm run dev` va Cloudflare'da ko'rinmaydi.
+
 Saqlaganingizda fayl `content/` yoki `src/data/` ga yoziladi va sayt o'zi qayta build bo'ladi.
 
 ## Lokal ishga tushirish

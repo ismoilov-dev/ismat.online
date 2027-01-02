@@ -67,13 +67,13 @@ function addHeadingAnchors(html) {
   return { html: out, toc };
 }
 
-const posts = loadCollection("content/blog").map(({ id, data, content }) => {
+const allPosts = loadCollection("content/blog").map(({ id, data, content }) => {
   const slug = data.slug || id.replace(/^\d{4}-\d{2}-\d{2}-/, "");
   const date = data.date ? new Date(data.date) : new Date();
   const words = content.split(/\s+/).filter(Boolean).length;
   const { html, toc } = addHeadingAnchors(marked.parse(content));
   return {
-    slug, date, html, toc,
+    id, slug, date, html, toc,
     minutes: Math.max(1, Math.round(words / 200)),
     title: str(data.title) || slug,
     description: str(data.description),
@@ -82,7 +82,8 @@ const posts = loadCollection("content/blog").map(({ id, data, content }) => {
     cover: str(data.cover),
     draft: !!data.draft
   };
-}).filter(p => !p.draft).sort((a, b) => b.date - a.date);
+}).sort((a, b) => b.date - a.date);
+const posts = allPosts.filter(p => !p.draft);
 
 const projects = loadCollection("content/projects").map(({ id, data, content }) => ({
   id: slugify(id) || id,
@@ -502,7 +503,7 @@ write("functions/_profile.generated.json", JSON.stringify(profile, null, 1));
 
 // Cloudflare (Pages yoki Workers Builds): Decap CMS GitHub OAuth'ni o'z endpointimiz orqali ishlatadi (Netlify'da standart yo'l qoladi)
 if (process.env.CF_PAGES || process.env.WORKERS_CI) {
-  const f = `${OUT}/admin/config.yml`;
+  const f = `${OUT}/admin/cms/config.yml`;
   fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("  branch: main\n", `  branch: main\n  base_url: ${SITE}\n  auth_endpoint: api/auth\n`));
 }
 
@@ -525,6 +526,12 @@ ${posts.map(p => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slu
 </channel></rss>`);
 
 const urls = ["", "blog/", "lab/", ...posts.map(p => `blog/${p.slug}/`), ...Object.keys(tags).map(t => `blog/tag/${slugify(t)}/`)];
+// tashriflar faqat shu sahifalar uchun hisoblanadi
+write("netlify/functions/pages.generated.json", JSON.stringify(urls.map(u => `/${u}`)));
+// admin paneldagi ro'yxat, qoralamalar bilan
+write(`${OUT}/admin/posts.json`, JSON.stringify(allPosts.map(p => ({
+  id: p.id, title: p.title, date: iso(p.date), lang: p.lang, tags: p.tags, minutes: p.minutes, draft: p.draft, path: `/blog/${p.slug}/`
+}))));
 write(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `<url><loc>${SITE}/${u}</loc></url>`).join("\n")}

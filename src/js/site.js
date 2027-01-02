@@ -101,3 +101,11 @@
   });
   finder.addEventListener("click", function (e) { if (e.target === finder || e.target.closest("a")) finder.close(); });
 })();
+
+// Tashrif hisobi: admin paneldagi statistika uchun
+if (location.hostname !== "localhost") {
+  fetch("/api/hit", {
+    method: "POST", keepalive: true,
+    body: JSON.stringify({ p: location.pathname, r: document.referrer })
+  }).catch(function () {});
+}
