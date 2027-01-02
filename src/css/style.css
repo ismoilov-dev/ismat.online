@@ -36,8 +36,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 main { flex: 1; }
 
 .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 23px; letter-spacing: -.03em; font-variation-settings: "SHRP" 100; }
-.brand .b1 { fill: #c2643c; }
-.brand .b2 { fill: #f6c266; }
+.brand .b1 { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.brand .b2 { fill: currentColor; }
 .search-open { display: flex; align-items: center; gap: 11px; height: 46px; padding: 0 12px 0 14px; border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 16px; }
 .search-open:hover { color: var(--text); }
 .search-open kbd { margin-left: auto; font: 500 13px/22px var(--mono); width: 22px; border: 1px solid var(--line); border-radius: 6px; }
