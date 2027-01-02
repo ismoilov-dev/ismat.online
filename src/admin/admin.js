@@ -105,7 +105,7 @@
       return d;
     }));
     chart();
-    var names = { "/": "Bosh sahifa", "/blog/": "Barcha yozuvlar", "/lab/": "Terminal" };
+    var names = { "/": "Bosh sahifa", "/blog/": "Barcha yozuvlar", "/lab/": "Terminal (olib tashlangan)" };
     posts.forEach(function (p) { names[p.path] = p.title; });
     var pages = Object.keys(stats.pages).map(function (p) { return [names[p] || p, stats.pages[p]]; });
     fill($("top-pages"), rank(pages.sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8)), "Hali tashrif yo'q");

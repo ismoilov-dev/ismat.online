@@ -16,7 +16,7 @@ stack:
   - React
   - TypeScript
 url: acadium.uz
-demo: attendance
+cover: /img/projects/acadium.webp
 featured: true
 order: 2
 ---

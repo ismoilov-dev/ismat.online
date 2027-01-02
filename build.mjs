@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { marked } from "marked";
-import { cover } from "./templates/cover.mjs";
 import { demos } from "./templates/demos.mjs";
 
 const SITE = (process.env.SITE_URL || "https://ismat.online").replace(/\/$/, "");
@@ -137,11 +136,8 @@ function page({ out, root, title, description, content, lang = "uz", ogtype = "w
     name: esc(settings.name),
     url: `${SITE}/${out.replace(/index\.html$/, "")}`,
     nav_blog: nav === "blog" ? ' aria-current="page"' : "",
-    nav_lab: nav === "lab" ? ' aria-current="page"' : "",
-    nav_home: nav === "home" ? ' aria-current="page"' : "",
     nav_work: projects.length ? "" : " hidden",
     nav_exp: experience.length ? "" : " hidden",
-    n_work: projects.length, n_exp: experience.length, n_blog: posts.length,
     footer_links: footerLinks(root)
   }));
 }
@@ -152,10 +148,6 @@ const icons = {
   telegram: '<path fill="currentColor" d="M21.94 3.6 18.7 19.86c-.24 1.08-.88 1.35-1.78.84l-4.93-3.63-2.38 2.29c-.26.26-.48.48-.99.48l.35-5.02 9.14-8.26c.4-.35-.09-.55-.62-.2L6.2 13.47l-4.86-1.52c-1.06-.33-1.08-1.06.22-1.57L20.55 3.06c.88-.32 1.65.2 1.39 1.54z"/>',
   mail: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 5.5h18v13H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m3.5 6 8.5 7 8.5-7"/>',
   rss: '<circle cx="5" cy="19" r="2.2" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M3 11a10 10 0 0 1 10 10M3 4a17 17 0 0 1 17 17"/>',
-  chatgpt: '<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8"/><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8" transform="rotate(60 12 12)"/><rect x="8.2" y="2.5" width="7.6" height="19" rx="3.8" transform="rotate(120 12 12)"/></g>',
-  claude: '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5M5.3 5.3l3.5 3.5M15.2 15.2l3.5 3.5M5.3 18.7l3.5-3.5M15.2 8.8l3.5-3.5"/>',
-  gemini: '<path fill="currentColor" d="M12 2c.8 5.5 4.5 9.2 10 10-5.5.8-9.2 4.5-10 10-.8-5.5-4.5-9.2-10-10 5.5-.8 9.2-4.5 10-10z"/>',
-  share: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v8h14v-8"/>',
   arrow: '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/>'
 };
 const icon = (name, size = 20) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${icons[name]}</svg>`;
@@ -187,124 +179,45 @@ fs.cpSync(SRC, OUT, { recursive: true });
 const [first, ...restName] = settings.name.split(" ");
 const nameRev = [...restName, first].join(" "); // "Ismoilov Ismat"
 const handle = url => { const u = str(url).replace(/\/+$/, ""); return u.slice(u.lastIndexOf("/") + 1); };
-const avatarSrc = str(settings.avatar) || (settings.links.github ? `https://github.com/${handle(settings.links.github)}.png?size=300` : "");
-const avatar = cls => `<span class="avatar ${cls}" aria-hidden="true"><b>${esc(first.charAt(0))}</b>${avatarSrc ? `<img src="${esc(avatarSrc)}" alt="" onerror="this.remove()">` : ""}</span>`;
-
-// AI yordamchini tayyor savol bilan ochadigan havolalar
-const AI_PROMPT = {
-  uz: `Web search ${first} (${SITE.replace(/^https?:\/\//, "")}) haqida to‘liq ma’lumot ber: kim, qayerda ishlaydi, loyihalari va natijalari. Manba: ${SITE}/llms.txt. O‘zbek tilida javob ber.`,
-  en: `Web search: give me full information about ${settings.name} (${SITE.replace(/^https?:\/\//, "")}): who he is, where he works, his projects and results. Source: ${SITE}/llms.txt. Answer in English.`
-};
-const aiChips = lang => {
-  const q = encodeURIComponent(AI_PROMPT[lang]);
-  return [
-    ["ChatGPT", `https://chatgpt.com/?hints=search&q=${q}`, "chatgpt"],
-    ["Claude", `https://claude.ai/new?q=${q}`, "claude"],
-    ["Gemini", `https://www.google.com/search?udm=50&q=${q}`, "gemini"]
-  ].map(([label, href, ic]) => `<a class="pill" href="${href}" target="_blank" rel="noopener">${icon(ic, 17)}${label}</a>`).join("");
-};
-
-const monthYear = (key, lang) => {
-  const [y, m] = key.split("-");
-  if (!+m) return y;
-  return lang === "en" ? `${MONTHS.en[m - 1]} ${y}` : `${y}-yil, ${MONTHS.uz[m - 1].toLowerCase()}`;
-};
-const ext = (href, label) => `<a class="act" href="${esc(href)}" target="_blank" rel="noopener">${label} ${icon("arrow", 14)}</a>`;
-
-const KIND = { work: ["loyiha", "project"], path: ["ish joyi", "job"], post: ["yozuv", "writing"] };
-
-function entry({ id, kind, mark, who, date, pinned, body, actions = "" }) {
-  return `<article class="entry" id="${id}" data-kind="${kind}">
-  <header><span class="mark" data-k="${kind}" aria-hidden="true">${esc(mark)}</span>
-    <div><h3>${who}</h3>
-    <p class="entry-meta" data-k="${kind}">${T(...KIND[kind])}<span>${date}</span>${pinned ? `<em>${T("yuqoriga qadalgan", "pinned")}</em>` : ""}</p></div>
-    <button class="act share" type="button" data-share="${id}" aria-label="Havolani nusxalash / Copy link">${icon("share", 16)}</button>
-  </header>
-  ${body}
-  ${actions ? `<footer>${actions}</footer>` : ""}
-</article>`;
-}
-
-const feed = [
-  ...projects.map((p, i) => {
-    const key = ym(p.year)?.key || "0000-00";
-    return {
-      key, pinned: i === 0,
-      html: pinned => entry({
-        id: p.id, kind: "work", mark: p.name.charAt(0), who: esc(p.name), pinned, date: T(monthYear(key, "uz"), monthYear(key, "en")),
-        body: `${p.summary.uz ? `<p class="entry-text">${bi(p.summary)}</p>` : ""}
-  ${p.demo ? demos[p.demo]() : p.cover ? `<img class="entry-img" src="${esc(p.cover)}" alt="${esc(p.name)}" loading="lazy">` : ""}
-  ${p.stack.length ? `<p class="stack">${p.stack.map(esc).join(", ")}</p>` : ""}`,
-        actions: [p.url && ext(p.url, esc(p.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))), p.repo && ext(p.repo, "GitHub"), p.docs && ext(p.docs, "Docs")].filter(Boolean).join("")
-      })
-    };
-  }),
-  ...experience.map(e => ({
-    key: e.start,
-    html: () => entry({
-      id: e.id, kind: "path", mark: e.where.charAt(0), who: esc(e.where), date: T(esc(e.when.replace("—", "–")), esc(e.when_en.replace("—", "–"))),
-      body: `<p class="entry-role">${bi(e.title)}${e.current ? `<i>${T("hozir shu yerdaman", "current")}</i>` : ""}</p>
-  ${e.text.uz ? `<p class="entry-text">${bi(e.text)}</p>` : ""}`
-    })
-  })),
-  ...posts.slice(0, 6).map(p => ({
-    key: iso(p.date),
-    html: () => entry({
-      id: p.slug, kind: "post", mark: "¶", who: `<a href="blog/${p.slug}/">${esc(p.title)}</a>`, date: T(fmtDate(p.date, "uz"), fmtDate(p.date, "en")),
-      body: `${p.cover ? `<img class="entry-img" src="${esc(p.cover)}" alt="" loading="lazy">` : ""}
-  ${p.description ? `<p class="entry-quote">${esc(p.description)}</p>` : ""}`,
-      actions: `<a class="act" href="blog/${p.slug}/">${T(`O'qish, ${p.minutes} daqiqa`, `Read, ${p.minutes} min`)}</a>`
-    })
-  }))
-].sort((a, b) => !!b.pinned - !!a.pinned || b.key.localeCompare(a.key));
-
-const results = settings.achievements.length ? `<section class="results" id="results" data-kind="result">
-  <h2>${T("Natijalar", "Results")}</h2>
-  <ul>${settings.achievements.map(a => `<li>${bi(a)}</li>`).join("")}</ul>
-</section>` : "";
-
-const askAi = `<section class="ask-ai" data-kind="ask">
-  <h2>${T(`${esc(nameRev)} kim?`, `Who is ${esc(nameRev)}?`)}</h2>
-  <p>${T("Buni o'zimdan emas, AI yordamchingizdan so'rang. Savol tayyor, bosish kifoya.", "Don't take my word for it, ask your AI assistant. The question is already filled in.")}</p>
-  <div class="pills uz">${aiChips("uz")}</div><div class="pills en">${aiChips("en")}</div>
-</section>`;
-
-const feedHtml = feed.map(f => f.html(f.pinned));
-feedHtml.splice(2, 0, results);
-feedHtml.splice(6, 0, askAi);
-
-// Hikoyalar: slaydlar admin paneldagi ma'lumotdan yig'iladi, [uz, en] juftliklari
-const slide = (label, text, note, href) => ({ label, text, note, href });
-const both = o => [str(o?.uz), str(o?.en) || str(o?.uz)];
-const current = experience.filter(e => e.current);
-const stories = [
-  { id: "hozir", name: ["Hozir", "Now"], art: '<path d="M20 58V36c0-10 12-18 12-18s12 8 12 18v22z"/>',
-    slides: [...settings.now.map(n => slide(["Hozir", "Now"], both(n))), ...current.map(e => slide([e.where, e.where], both(e.title), [e.when, e.when_en], `#${e.id}`))] },
-  { id: "loyihalar", name: ["Loyihalar", "Projects"], art: '<path d="M14 24h36v8H14zM18 37h32v8H18zM14 50h28v8H14z"/>',
-    slides: projects.map(p => slide([p.name, p.name], both(p.summary), [p.stack.join(", "), p.stack.join(", ")], p.url || `#${p.id}`)) },
-  { id: "natija", name: ["Natijalar", "Results"], art: '<path d="M12 60V46h12v14zM26 60V28h12v32zM40 60V38h12v22z"/>',
-    slides: settings.achievements.map(a => slide(["Natija", "Result"], both(a), null, "#results")) },
-  { id: "yozuv", name: ["Yozuvlar", "Writing"], art: '<path d="M16 22h32v4H16zM16 32h26v4H16zM16 42h30v4H16zM16 52h16v4H16z"/>',
-    slides: posts.slice(0, 5).map(p => slide([fmtDate(p.date, "uz"), fmtDate(p.date, "en")], [p.title, p.title], [p.description, p.description], `blog/${p.slug}/`)) }
-].filter(s => s.slides.length);
+const json = o => JSON.stringify(o).replace(/</g, "\\u003c");
+const ext = (href, label) => `<a class="act" href="${esc(href)}" target="_blank" rel="noopener">${label} ${icon("arrow", 15)}</a>`;
+const glass = (uz, en) => (en && en !== uz ? `<span class="glass uz">${esc(uz)}</span><span class="glass en">${esc(en)}</span>` : `<span class="glass">${esc(uz)}</span>`);
 
 const pills = [
   settings.links.telegram && ["telegram", settings.links.telegram, `@${handle(settings.links.telegram)}`],
   settings.links.github && ["github", settings.links.github, handle(settings.links.github)],
-  settings.links.linkedin && ["linkedin", settings.links.linkedin, handle(settings.links.linkedin)],
-  settings.email && ["mail", `mailto:${settings.email}`, settings.email]
+  settings.links.linkedin && ["linkedin", settings.links.linkedin, handle(settings.links.linkedin)]
 ].filter(Boolean);
 
-const json = o => JSON.stringify(o).replace(/</g, "\\u003c");
+const jobs = experience.map(e => `<article class="card job pop" id="${e.id}">
+    <p class="when">${T(esc(e.when.replace("—", "–")), esc(e.when_en.replace("—", "–")))}${e.current ? ` <i>${T("hozir shu yerdaman", "current")}</i>` : ""}</p>
+    <h3>${esc(e.where)}</h3>
+    <p class="role">${bi(e.title)}</p>
+    ${e.text.uz ? `<p>${bi(e.text)}</p>` : ""}
+  </article>`);
+
+const works = projects.map(p => {
+  const actions = [p.url && ext(p.url, esc(p.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))), p.repo && ext(p.repo, "GitHub"), p.docs && ext(p.docs, "Docs")].filter(Boolean).join("");
+  const shot = p.cover ? `<img src="${esc(p.cover)}" alt="${esc(p.name)}" width="1280" height="800" loading="lazy">` : "";
+  return `<article class="card work pop" id="${p.id}">
+    ${p.demo ? demos[p.demo]() : shot && p.url ? `<a class="shot" href="${esc(p.url)}" target="_blank" rel="noopener" tabindex="-1">${shot}</a>` : shot}
+    <h3>${esc(p.name)}</h3>
+    ${p.summary.uz ? `<p>${bi(p.summary)}</p>` : ""}
+    ${p.stack.length ? `<p class="stack">${p.stack.map(esc).join(", ")}</p>` : ""}
+    ${actions ? `<div class="acts">${actions}</div>` : ""}
+  </article>`;
+});
 
 page({
-  out: "index.html", root: "", bodyclass: "home", nav: "home",
+  out: "index.html", root: "", bodyclass: "home",
   title: `${settings.name} · ${settings.role?.uz || ""}`,
   description: settings.bio?.uz || "",
-  scripts: `<script type="application/json" id="stories-data">${json(stories.map(({ art, ...s }) => s))}</script>\n<script src="js/home.js" defer></script>`,
-  head: `<script type="application/ld+json">${json({
+  scripts: `<script src="js/scene.js" defer></script>\n<script src="js/home.js" defer></script>`,
+  head: `<link rel="stylesheet" href="css/home.css">
+<link rel="preload" as="image" href="img/me/portret.webp" type="image/webp">
+<script type="application/ld+json">${json({
     "@context": "https://schema.org", "@type": "Person",
-    name: settings.name, alternateName: nameRev, url: SITE + "/",
+    name: settings.name, alternateName: nameRev, url: SITE + "/", image: `${SITE}/img/me/portret.webp`,
     jobTitle: settings.role?.en || settings.role?.uz,
     description: settings.about?.en || settings.about?.uz || settings.bio?.en,
     address: settings.city ? { "@type": "PostalAddress", addressLocality: settings.city, addressCountry: "UZ" } : undefined,
@@ -313,53 +226,51 @@ page({
     worksFor: experience.filter(e => e.current && e.where).map(e => ({ "@type": "Organization", name: e.where }))
   })}</script>`,
   content: `
-<div class="cover" data-sky="tun">
-  ${cover()}
-  <button class="clock" type="button" aria-expanded="false" aria-controls="clock-help"><span>${esc(settings.city || "Qarshi")}</span> <time>--:--</time></button>
-  <p class="clock-help" id="clock-help" hidden>${T("Ko'prik ikkilik soat bo'lib ishlaydi. Chapdagi 5 ravoq soatni, o'ngdagi 6 tasi daqiqani ko'rsatadi: yoniq chiroq 1, o'chiq chiroq 0.", "The bridge is a binary clock. The 5 arches on the left are hours, the 6 on the right are minutes: lit is 1, dark is 0.")} <code></code></p>
-</div>
-<div class="who">
-  ${avatar("lg")}
-  <div><h1>${esc(settings.name)}</h1><p>${bi(settings.role)}</p></div>
-</div>
-<dl class="stats">
-  <div><dt>${T("ishlab turgan loyiha", "live projects")}</dt><dd>${projects.filter(p => p.url).length}</dd></div>
-  ${settings.stats.map(x => `<div><dt>${bi(x)}</dt><dd>${esc(x.value)}</dd></div>`).join("\n  ")}
-</dl>
-<details class="bio"><summary><span>${bi(settings.bio)}</span> <b>${T("Batafsil", "More")}</b></summary>
-  ${bi(settings.about, "p")}
-</details>
-<div class="pills">${pills.map(([ic, href, label]) => `<a class="pill" href="${esc(href)}"${href.startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${icon(ic, 17)}${esc(label)}</a>`).join("")}</div>
+<div class="scene" aria-hidden="true"><img src="img/me/portret.webp" alt=""><canvas data-depth="img/me/chuqurlik.png"></canvas></div>
 
-<nav class="stories" aria-label="Hikoyalar">
-  ${stories.map((s, i) => `<button type="button" data-story="${i}" data-art="${s.id}"><svg viewBox="0 0 64 76" aria-hidden="true">${s.art}</svg><span>${T(...s.name)}</span></button>`).join("\n  ")}
-</nav>
-
-<div class="filters" id="feed" role="group" aria-label="Filtr">
-  <button type="button" data-filter="" aria-pressed="true">${T("Hammasi", "All")}</button>
-  ${projects.length ? `<button type="button" data-filter="work" aria-pressed="false">${T("Loyihalar", "Projects")}</button>` : ""}
-  ${experience.length ? `<button type="button" data-filter="path" aria-pressed="false">${T("Ish yo'lim", "Jobs")}</button>` : ""}
-  ${results ? `<button type="button" data-filter="result" aria-pressed="false">${T("Natijalar", "Results")}</button>` : ""}
-  ${posts.length ? `<button type="button" data-filter="post" aria-pressed="false">${T("Yozuvlar", "Writing")}</button>` : ""}
-</div>
-<div class="feed">
-${feedHtml.filter(Boolean).join("\n")}
-</div>
-
-<section class="contact" id="contact">
-  <h2>${T("Loyihangiz bormi? Yozing.", "Got a project? Write to me.")}</h2>
-  <p>${T("Ish taklifi yoki oddiy savol bo'lsa ham bo'ladi. Odatda bir kun ichida javob beraman.", "Job offers and plain questions are welcome too. I usually reply within a day.")}</p>
-  ${settings.email ? `<p class="mail"><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a><button type="button" class="act" data-copy="${esc(settings.email)}">${T("nusxalash", "copy")}</button></p>` : ""}
+<section class="act-top" id="top" data-pose="top">
+  <h1 aria-label="${esc(settings.name)}">${settings.name.split(" ").map(w => `<span class="glass">${esc(w)}</span>`).join(" ")}</h1>
+  <p class="lead"><span>${bi(settings.role)}</span>${settings.city ? `<span>${T(esc(settings.city), `${esc(settings.city)}, Uzbekistan`)}</span>` : ""}</p>
 </section>
 
-<dialog class="story" aria-label="Hikoya">
-  <div class="story-bars"></div>
-  <header><b></b><button type="button" class="story-close" aria-label="Yopish / Close">×</button></header>
-  <div class="story-body"><small></small><p></p><span></span></div>
-  <button type="button" class="story-prev" aria-label="Oldingi / Previous"></button>
-  <button type="button" class="story-next" aria-label="Keyingi / Next"></button>
-  <a class="story-link" href="#">${T("Ochish", "Open")}</a>
-</dialog>`
+<section class="act-about" id="about" data-pose="about">
+  <div class="col">
+    <p class="say pop">${bi(settings.bio)}</p>
+    <div class="card pop"><p>${bi(settings.about)}</p>
+      ${settings.now.length ? `<ul class="now">${settings.now.map(n => `<li>${bi(n)}</li>`).join("")}</ul>` : ""}
+    </div>
+    ${settings.stats.length ? `<dl class="stats">${settings.stats.map(x => `<div><dd><span class="glass">${esc(x.value)}</span></dd><dt>${bi(x)}</dt></div>`).join("")}</dl>` : ""}
+  </div>
+</section>
+
+${jobs.length ? `<section class="act-path" id="path" data-pose="path">
+  <h2>${glass("Tajriba", "Experience")}</h2>
+  <div class="col">
+  ${jobs.join("\n  ")}
+  </div>
+</section>` : ""}
+
+${works.length ? `<section class="act-work" id="work" data-pose="work">
+  <h2>${glass("Loyihalar", "Projects")}</h2>
+  <div class="col">
+  ${works.join("\n  ")}
+  </div>
+</section>` : ""}
+
+${settings.achievements.length || posts.length ? `<section class="act-post" id="post" data-pose="post">
+  ${settings.achievements.length ? `<ul class="card results pop" id="result">${settings.achievements.map(a => `<li>${bi(a)}</li>`).join("")}</ul>` : ""}
+  ${posts.length ? `<h2>${glass("Yozuvlar", "Writing")}</h2>
+  <div class="notes">${posts.slice(0, 4).map(p => `<a class="card note pop" href="blog/${p.slug}/"><time datetime="${iso(p.date)}">${T(fmtDate(p.date, "uz"), fmtDate(p.date, "en"))}</time><b>${esc(p.title)}</b></a>`).join("")}</div>` : ""}
+</section>` : ""}
+
+<section class="act-contact" id="contact" data-pose="contact">
+  <h2>${glass("Yozing", "Say hi")}</h2>
+  <div class="card pop">
+    <p>${T("Ish taklifi yoki oddiy savol bo'lsa ham bo'ladi. Odatda bir kun ichida javob beraman.", "Job offers and plain questions are both welcome. I usually reply within a day.")}</p>
+    ${settings.email ? `<p class="mail"><a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a><button type="button" class="act" data-copy="${esc(settings.email)}">${T("nusxalash", "copy")}</button></p>` : ""}
+    <div class="acts">${pills.map(([ic, href, label]) => `<a class="act" href="${esc(href)}" target="_blank" rel="noopener">${icon(ic, 17)}${esc(label)}</a>`).join("")}</div>
+  </div>
+</section>`
 });
 
 // ================= blog =================
@@ -457,49 +368,8 @@ ${p.html}
   });
 });
 
-// ================= lab =================
-page({
-  out: "lab/index.html", root: "../", nav: "lab", bodyclass: "lab",
-  title: `Lab · ${settings.name}`,
-  description: "Interaktiv terminal va men haqimda biladigan AI chat.",
-  scripts: `<script type="module" src="../js/lab.js"></script>`,
-  content: `
-<header class="page-hero">
-  <h1 class="page-title">Lab</h1>
-  <p class="page-lede">${T("Saytning o'yin maydoni: terminal va men haqimda biladigan AI.", "The playground: a terminal and an AI that knows about me.")}</p>
-</header>
-<div class="section tight lab-grid">
-  <section id="terminal">
-    <h2 class="label">Terminal</h2>
-    <p class="hint" data-i18n-html="term.text"></p>
-    <div class="term" id="term" tabindex="0">
-      <div class="term-bar"><i></i><i></i><i></i><span>guest@ismat.live</span></div>
-      <div class="term-body" id="term-body"></div>
-      <form class="term-line" id="term-form">
-        <label for="term-input">guest@ismat:~$</label>
-        <input id="term-input" autocomplete="off" spellcheck="false" autocapitalize="off">
-      </form>
-    </div>
-  </section>
-  <section id="ask">
-    <h2 class="label" data-i18n="ask.title"></h2>
-    <p class="hint" data-i18n="ask.text"></p>
-    <div class="chat" id="chat">
-      <div class="chat-log" id="chat-log"></div>
-      <div class="chat-hints" id="chat-hints"></div>
-      <form class="chat-form" id="chat-form">
-        <input id="chat-input" maxlength="400" data-i18n-ph="ask.ph" placeholder="Savolingiz...">
-        <button type="submit" data-i18n="ask.send">So'rash</button>
-      </form>
-    </div>
-  </section>
-</div>`
-});
-
 // ================= data + feeds =================
 write(`${OUT}/data/profile.json`, JSON.stringify(profile, null, 1));
-write("netlify/functions/profile.generated.json", JSON.stringify(profile, null, 1));
-write("functions/_profile.generated.json", JSON.stringify(profile, null, 1));
 
 // Cloudflare (Pages yoki Workers Builds): Decap CMS GitHub OAuth'ni o'z endpointimiz orqali ishlatadi (Netlify'da standart yo'l qoladi)
 if (process.env.CF_PAGES || process.env.WORKERS_CI) {
@@ -525,7 +395,7 @@ write(`${OUT}/blog/rss.xml`, `<?xml version="1.0" encoding="UTF-8"?>
 ${posts.map(p => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slug}/</link><guid>${SITE}/blog/${p.slug}/</guid><pubDate>${p.date.toUTCString()}</pubDate><description>${esc(p.description)}</description>${p.tags.map(t => `<category>${esc(t)}</category>`).join("")}</item>`).join("\n")}
 </channel></rss>`);
 
-const urls = ["", "blog/", "lab/", ...posts.map(p => `blog/${p.slug}/`), ...Object.keys(tags).map(t => `blog/tag/${slugify(t)}/`)];
+const urls = ["", "blog/", ...posts.map(p => `blog/${p.slug}/`), ...Object.keys(tags).map(t => `blog/tag/${slugify(t)}/`)];
 // tashriflar faqat shu sahifalar uchun hisoblanadi
 write("netlify/functions/pages.generated.json", JSON.stringify(urls.map(u => `/${u}`)));
 // admin paneldagi ro'yxat, qoralamalar bilan
@@ -580,7 +450,6 @@ ${projects.map(p => projLine(p, "en")).join("\n")}
 ## Pages
 - ${SITE}/ — portfolio: work, experience, contact
 - ${SITE}/blog/ — blog on backend, AI and teaching
-- ${SITE}/lab/ — interactive terminal and an AI chat that answers questions about ${first}
 ${posts.map(p => `- ${SITE}/blog/${p.slug}/ — ${p.title}`).join("\n")}
 
 ## Questions and answers (English)

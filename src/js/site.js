@@ -41,16 +41,20 @@
     });
   }
   document.addEventListener("click", function (e) {
-    var c = e.target.closest("[data-copy]"), s = e.target.closest("[data-share]");
+    var c = e.target.closest("[data-copy]");
     if (c) copy(c.dataset.copy);
-    if (s) copy(location.origin + location.pathname + "#" + s.dataset.share);
   });
+
+  var burger = document.querySelector(".menu-open"), menu = document.getElementById("menu");
+  function toggle(open) { menu.classList.toggle("open", open); burger.setAttribute("aria-expanded", String(open)); }
+  burger.addEventListener("click", function () { toggle(!menu.classList.contains("open")); });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".menu-open") && (e.target.closest("#menu a") || !e.target.closest("#menu"))) toggle(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") toggle(false); });
 
   var finder = document.querySelector(".finder"), input = finder.querySelector("input"), out = finder.querySelector("ul");
   var index = null, sel = 0, hits = [];
   var kind = { work: ["loyiha", "project"], path: ["ish joyi", "job"], post: ["yozuv", "writing"], page: ["sahifa", "page"] };
   var pages = [
-    { kind: "page", uz: "Terminal va AI chat", en: "Terminal and AI chat", text: "lab ask claude", url: "lab/" },
     { kind: "page", uz: "Barcha yozuvlar", en: "All writing", text: "blog", url: "blog/" },
     { kind: "page", uz: "Bog'lanish", en: "Contact", text: "email telegram aloqa", url: "./#contact" }
   ];

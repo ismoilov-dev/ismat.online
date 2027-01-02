@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
-<meta name="theme-color" content="#0f171b">
+<meta name="theme-color" content="#0b0c10">
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
 <meta property="og:type" content="{{ogtype}}">
@@ -24,28 +24,26 @@
 </head>
 <body class="{{bodyclass}}">
 
-<div class="layout">
-<header class="side">
+<header class="top">
   <a class="brand" href="{{root}}./"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path class="b1" d="M2 30V14C2 7 16 1 16 1s14 6 14 13v16z"/><path class="b2" d="M11 30V19c0-4 5-7 5-7s5 3 5 7v11z"/></svg>ismat.online</a>
-  <button class="search-open" type="button" aria-label="Qidiruv / Search"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.2 16.2 21 21"/></svg><span><span class="uz">Qidiruv</span><span class="en">Search</span></span><kbd>/</kbd></button>
-  <nav class="nav" aria-label="Asosiy">
-    <a href="{{root}}./" data-nav=""{{nav_home}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20v-8c0-5 8-9 8-9s8 4 8 9v8h-5v-6h-6v6z"/></svg><span class="uz">Bosh sahifa</span><span class="en">Home</span></a>
-    <a href="{{root}}./#work" data-nav="work"{{nav_work}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18"/></svg><span class="uz">Loyihalar</span><span class="en">Projects</span><small>{{n_work}}</small></a>
-    <a href="{{root}}./#path" data-nav="path"{{nav_exp}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M6 21V8M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 16a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM6 12c0 6 12-1 12 4"/></svg><span class="uz">Ish yo'lim</span><span class="en">Jobs</span><small>{{n_exp}}</small></a>
-    <a href="{{root}}blog/"{{nav_blog}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg><span class="uz">Yozuvlar</span><span class="en">Writing</span><small>{{n_blog}}</small></a>
-    <a href="{{root}}lab/"{{nav_lab}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM8 10l2.5 2L8 14M13 15h3"/></svg><span class="uz">Terminal</span><span class="en">Terminal</span></a>
-    <a href="{{root}}./#contact"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18v12H3zM3.5 7l8.5 6 8.5-6"/></svg><span class="uz">Aloqa</span><span class="en">Contact</span></a>
+  <nav id="menu" aria-label="Asosiy">
+    <a href="{{root}}./#path" data-nav="path"{{nav_exp}}><span class="uz">Tajriba</span><span class="en">Experience</span></a>
+    <a href="{{root}}./#work" data-nav="work"{{nav_work}}><span class="uz">Loyihalar</span><span class="en">Projects</span></a>
+    <a href="{{root}}blog/"{{nav_blog}}><span class="uz">Yozuvlar</span><span class="en">Writing</span></a>
+    <a href="{{root}}./#contact" data-nav="contact"><span class="uz">Aloqa</span><span class="en">Contact</span></a>
   </nav>
   <div class="tools">
+    <button class="search-open" type="button" aria-label="Qidiruv / Search"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.2 16.2 21 21"/></svg></button>
     <button class="lang-toggle" type="button" aria-label="Tilni almashtirish / Switch language"><b data-l="uz">UZ</b><b data-l="en">EN</b></button>
     <button class="theme-toggle" type="button" aria-label="Light / dark">
         <svg class="moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
       </button>
+    <button class="menu-open" type="button" aria-label="Menyu / Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i></button>
   </div>
 </header>
 
-<div class="page">
+<div class="sheet">
 <main>
 {{content}}
 </main>
@@ -54,15 +52,6 @@
   <span class="footer-links">{{footer_links}}</span>
 </footer>
 </div>
-</div>
-
-<nav class="tabbar" aria-label="Mobil">
-  <a href="{{root}}./" data-nav=""{{nav_home}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20v-8c0-5 8-9 8-9s8 4 8 9v8h-5v-6h-6v6z"/></svg><span class="uz">Asosiy</span><span class="en">Home</span></a>
-  <a href="{{root}}./#work" data-nav="work"{{nav_work}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M8 6 2.5 12 8 18M16 6l5.5 6L16 18"/></svg><span class="uz">Loyihalar</span><span class="en">Projects</span></a>
-  <a href="{{root}}blog/"{{nav_blog}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg><span class="uz">Yozuvlar</span><span class="en">Writing</span></a>
-  <a href="{{root}}lab/"{{nav_lab}}><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM8 10l2.5 2L8 14M13 15h3"/></svg>Terminal</a>
-  <a href="{{root}}./#contact"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18v12H3zM3.5 7l8.5 6 8.5-6"/></svg><span class="uz">Aloqa</span><span class="en">Contact</span></a>
-</nav>
 
 <dialog class="finder" data-root="{{root}}" aria-label="Qidiruv / Search">
   <input type="search" autocomplete="off" spellcheck="false" aria-label="Qidiruv / Search">

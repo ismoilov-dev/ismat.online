@@ -1,7 +1,7 @@
 # ismat.live
 
-Shaxsiy sayt: portfolio, interaktiv terminal, AI chat va blog.
-Server kerak emas: statik sayt Netlify'da turadi, AI chat Netlify Function orqali ishlaydi, blog Decap CMS admin panelidan yoziladi.
+Shaxsiy sayt: portfolio va blog.
+Server kerak emas: statik sayt Netlify'da turadi, tashriflar statistikasi Netlify Function orqali ishlaydi, blog Decap CMS admin panelidan yoziladi.
 
 Hamma narsa admin paneldan boshqariladi: blog, loyihalar, tajriba va profil.
 
@@ -12,15 +12,14 @@ content/experience/*.md   ish tajribasi
 src/data/profile.json     profil: ism, rol, bio, men haqimda, havolalar, "hozir", texnologiyalar
 src/img/uploads/          admin paneldan yuklangan rasmlar
 templates/base.html       umumiy shablon (yon menyu, mobil panel, qidiruv)
-templates/cover.mjs       muqova: Qarshi ko'prigi, ikkilik soat
 templates/demos.mjs       loyiha postlaridagi jonli namunalar (tabwatch, attendance, map)
 src/css/style.css         dizayn (dark/light ranglar :root da)
-src/js/                   tema/til, bosh sahifa (home.js), qidiruv, Lab (terminal, AI chat)
+src/js/                   tema/til, bosh sahifadagi 3D portret (scene.js) va jonli namunalar (home.js), qidiruv
 build.mjs                 hamma sahifalarni dist/ ga yig'adi
 dev.mjs                   lokal server + admin + avto-build
 ```
 
-Sahifalar: `/` (profil, hikoyalar, bitta tasma: loyiha, ish joyi, natija, yozuv; `#work`, `#path`, `#result`, `#post` filtrlari) · `/blog/` · `/blog/tag/<teg>/` · `/blog/<slug>/` · `/lab/`
+Sahifalar: `/` (bo'limlar: `#about`, `#path`, `#work`, `#post`, `#contact`) · `/blog/` · `/blog/tag/<teg>/` · `/blog/<slug>/`
 
 Bo'sh bo'limlar (masalan, hali loyiha qo'shilmagan bo'lsa) bosh sahifada ko'rinmaydi.
 
@@ -48,16 +47,14 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Lokalda AI chat "oflayn rejim"da ishlaydi (saytdagi ma'lumotdan javob beradi). Haqiqiy Claude javobi uchun `npx netlify dev` ishlating va `.env` ga `ANTHROPIC_API_KEY=...` yozing.
 
 ## Deploy: Cloudflare (Workers + static assets)
 
-Repo Cloudflare'ning yangi Workers oqimi uchun tayyor: `wrangler.toml` statik saytni (`dist/`) va `worker/index.js` ni ulaydi. Worker `/api/chat` (AI chat), `/api/auth` + `/api/callback` (Decap uchun GitHub OAuth) va `/admin` (parol) ni boshqaradi. Kod `functions/` papkasida turadi.
+Repo Cloudflare'ning yangi Workers oqimi uchun tayyor: `wrangler.toml` statik saytni (`dist/`) va `worker/index.js` ni ulaydi. Worker `/api/auth` + `/api/callback` (Decap uchun GitHub OAuth) va `/admin` (parol) ni boshqaradi. Kod `functions/` papkasida turadi.
 
 1. dash.cloudflare.com → **Workers & Pages → Create application → Continue with GitHub** → `ismoilov-dev/ismat.online`.
 2. Project name `ismat-online` (`wrangler.toml` dagi `name` bilan bir xil bo'lsin). Build command `npm run build`. Deploy command standart: `npx wrangler deploy`.
 3. Deploydan keyin **Settings → Variables and secrets** ga qo'shing (Secret turida):
-   - `ANTHROPIC_API_KEY` (AI chat uchun), ixtiyoriy `CLAUDE_MODEL`
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SECRET` (secret: uzun tasodifiy qator)
    - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (blog admin paneli uchun)
 4. GitHub → Settings → Developer settings → OAuth Apps: Authorization callback URL `https://ismat.online/api/callback`.
@@ -85,8 +82,7 @@ Repo nomi boshqa bo'lsa, `src/admin/config.yml` dagi `repo:` qatorini ham o'zgar
 
 1. app.netlify.com → **Add new site → Import an existing project** → GitHub → repo'ni tanlang.
 2. Build sozlamalari `netlify.toml` dan o'zi o'qiladi (`npm run build`, `dist`).
-3. **Site configuration → Environment variables** → `ANTHROPIC_API_KEY` qo'shing (console.anthropic.com dan olinadi). Ixtiyoriy: `CLAUDE_MODEL` (standart `claude-haiku-5-5`).
-4. Deploy tugagach `https://<nom>.netlify.app` ochiladi.
+3. Deploy tugagach `https://<nom>.netlify.app` ochiladi.
 
 ## 3-qadam, Spaceship domeni (.live)
 
@@ -118,6 +114,4 @@ Post yozib "Publish" bossangiz, Decap uni `content/blog/` ga commit qiladi, Netl
 ## Matnni o'zgartirish
 
 - Hamma ma'lumot admin paneldan o'zgartiriladi (yuqoridagi jadval).
-- Lab sahifasidagi terminal va chat yozuvlari: `src/js/i18n.js` (uz va en).
-- AI chat faqat admin paneldagi ma'lumotlardan javob beradi (build `netlify/functions/profile.generated.json` ni yaratadi).
 # ismat.online

@@ -55,8 +55,8 @@ collections:
       - { label: Sayt havolasi, name: url, widget: string, required: false }
       - { label: GitHub havolasi, name: repo, widget: string, required: false }
       - { label: "Hujjat / Swagger havolasi", name: docs, widget: string, required: false }
-      - { label: Muqova rasmi, name: cover, widget: image, required: false, hint: "Tasmada tavsif ostida chiqadi" }
-      - { label: "Jonli namuna", name: demo, widget: select, options: [tabwatch, attendance, map], required: false, hint: "Tasmada muqova o'rniga chiqadi" }
+      - { label: Muqova rasmi, name: cover, widget: image, required: false, hint: "Kartaning tepasida chiqadi, 16:10 skrinshot yaxshi turadi" }
+      - { label: "Jonli namuna", name: demo, widget: select, options: [tabwatch, attendance, map], required: false, hint: "Tanlansa, muqova o'rniga chiqadi" }
       - { label: Asosiy loyiha, name: featured, widget: boolean, default: false, hint: "Yoqilsa, kartochka kattaroq chiqadi" }
       - { label: Tartib raqami, name: order, widget: number, default: 10, value_type: int, hint: "Kichik raqam tepada turadi" }
       - { label: "Batafsil (ixtiyoriy)", name: body, widget: markdown, required: false }

@@ -17,7 +17,7 @@ stack:
   - CSS
   - JavaScript
 url: eduqash.uz
-demo: map
+cover: /img/projects/eduqash.webp
 featured: true
 order: 3
 ---

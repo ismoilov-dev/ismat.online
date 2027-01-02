@@ -7,9 +7,9 @@
   NODE_VERSION = "22"
 
 [[redirects]]
-  from = "/api/chat"
-  to = "/.netlify/functions/chat"
-  status = 200
+  from = "/lab/*"
+  to = "/"
+  status = 301
 
 [[headers]]
   for = "/vendor/*"
