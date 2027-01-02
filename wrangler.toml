@@ -1,6 +1,11 @@
 name = "ismat"
 main = "worker/index.js"
 compatibility_date = "2026-11-01"
+workers_dev = true
+routes = [
+  { pattern = "ismat.online/*", zone_name = "ismat.online" },
+  { pattern = "www.ismat.online/*", zone_name = "ismat.online" }
+]
 
 [assets]
 directory = "./dist"
