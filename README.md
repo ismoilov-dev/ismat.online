@@ -53,7 +53,7 @@ npm run dev        # http://localhost:5173
 Repo Cloudflare'ning yangi Workers oqimi uchun tayyor: `wrangler.toml` statik saytni (`dist/`) va `worker/index.js` ni ulaydi. Worker `/api/auth` + `/api/callback` (Decap uchun GitHub OAuth) `/admin` (parol) va tashriflar hisobini (`worker/visits.js`, Durable Object bazasi) boshqaradi. Kod `functions/` papkasida turadi.
 
 1. dash.cloudflare.com → **Workers & Pages → Create application → Continue with GitHub** → `ismoilov-dev/ismat.online`.
-2. Project name `ismat-online` (`wrangler.toml` dagi `name` bilan bir xil bo'lsin). Build command `npm run build`. Deploy command standart: `npx wrangler deploy`.
+2. Project name `ismat` (`wrangler.toml` dagi `name` bilan bir xil bo'lsin). Build command `npm run build`. Deploy command standart: `npx wrangler deploy`.
 3. Deploydan keyin **Settings → Variables and secrets** ga qo'shing (Secret turida):
    - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_SECRET` (secret: uzun tasodifiy qator)
    - `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (blog admin paneli uchun)

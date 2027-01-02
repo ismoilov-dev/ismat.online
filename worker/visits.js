@@ -55,6 +55,13 @@ export async function stats(req, env) {
   return Response.json(await counter(env, new URL(req.url)).report(didOf(req)), { headers: { "cache-control": "no-store" } });
 }
 
+// Netlify'dagi tarix (stats?raw). Qayta yuborilsa faqat yangi qismi qo'shiladi
+export async function load(req, env) {
+  if (req.method !== "POST" || req.headers.get("origin") !== new URL(req.url).origin) return new Response(null, { status: 403 });
+  const { days, devices } = await req.json();
+  return Response.json(await env.VISITS.get(env.VISITS.idFromName("live")).load(days, devices));
+}
+
 export class Visits extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -64,6 +71,7 @@ export class Visits extends DurableObject {
       CREATE TABLE IF NOT EXISTS views (day TEXT, id TEXT, path TEXT, n INTEGER, PRIMARY KEY (day, id, path)) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS refs (ref TEXT PRIMARY KEY, n INTEGER) WITHOUT ROWID;
       CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, first TEXT, last TEXT, ref TEXT, page TEXT, os TEXT, app TEXT, country TEXT, city TEXT) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS loaded (key TEXT PRIMARY KEY, n INTEGER) WITHOUT ROWID;
     `);
   }
 
@@ -85,6 +93,32 @@ export class Visits extends DurableObject {
       os = excluded.os, app = excluded.app, country = iif(excluded.country = '', country, excluded.country), city = iif(excluded.city = '', city, excluded.city)`,
       id, now, now, ref, path, os, app, country, city);
     return true;
+  }
+
+  load(days, devices) {
+    const fresh = (key, n) => {
+      const had = this.sql.exec("SELECT n FROM loaded WHERE key = ?", key).toArray()[0]?.n || 0;
+      if (n > had) this.sql.exec("INSERT INTO loaded VALUES (?, ?) ON CONFLICT DO UPDATE SET n = excluded.n", key, n);
+      return Math.max(0, n - had);
+    };
+    this.ctx.storage.transactionSync(() => {
+      for (const d of days) {
+        const [day, id] = d.key.split("/");
+        for (const path in d.p) {
+          const n = fresh(`${d.key}${path}`, d.p[path]);
+          if (n) this.sql.exec("INSERT INTO views VALUES (?, ?, ?, ?) ON CONFLICT DO UPDATE SET n = n + excluded.n", day, id, path, n);
+        }
+        for (const ref in d.r) {
+          const n = fresh(`${d.key} ${ref}`, d.r[ref]);
+          if (n) this.sql.exec("INSERT INTO refs VALUES (?, ?) ON CONFLICT DO UPDATE SET n = n + excluded.n", ref, n);
+        }
+      }
+      for (const d of devices) this.sql.exec(`INSERT INTO devices VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT DO UPDATE SET first = min(first, excluded.first), last = max(last, excluded.last)`,
+        d.key, d.first, d.last, d.ref || "", d.page, d.os, d.app, d.country || "", d.city || "");
+    });
+    const { all, pages, devices: list } = this.report("");
+    return { all, pages, devices: list.length };
   }
 
   report(me) {

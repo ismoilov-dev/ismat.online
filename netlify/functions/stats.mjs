@@ -40,6 +40,15 @@ export default async (req, context) => {
   if (!signedIn(context.cookies.get("admin_session"))) return json(401, { error: "login" });
 
   const store = getStore({ name: context.deploy.context === "production" ? "visits" : "visits-test", consistency: "strong" });
+  // Cloudflare'ga ko'chirish uchun xom yozuvlar
+  if (new URL(req.url).searchParams.has("raw")) {
+    const read = async prefix => {
+      const { blobs } = await store.list({ prefix });
+      return chunked(blobs, async b => ({ key: b.key.slice(prefix.length), ...await store.get(b.key, { type: "json" }) }));
+    };
+    return json(200, { days: await read("day/"), devices: await read("device/") });
+  }
+
   const now = Date.now() + 5 * 3600e3; // Toshkent
   const today = dayKey(now);
 
