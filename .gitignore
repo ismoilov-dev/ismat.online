@@ -3,5 +3,5 @@ dist/
 .netlify/
 .env
 netlify/functions/*.generated.json
-functions/_profile.generated.json
+worker/*.generated.json
 .wrangler/

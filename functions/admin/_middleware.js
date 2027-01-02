@@ -40,17 +40,20 @@ function loginPage(error = "") {
   return new Response(`<!doctype html>
 <html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Admin kirish</title>
+<link rel="icon" href="/img/icon.svg" type="image/svg+xml">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f1e9;color:#1d1a16;font:16px/1.5 system-ui,-apple-system,sans-serif}
-form{width:min(360px,92vw);background:#fffdf9;border:1px solid #e2d9ca;border-radius:10px;padding:28px}
-h1{font-size:20px;margin:0 0 18px}label{display:block;font-size:13px;color:#6d6558;margin:14px 0 6px}
-input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #d8ceba;background:#fff;color:inherit;font:inherit}
-input:focus{outline:2px solid #d9501f;border-color:transparent}
-button{margin-top:20px;width:100%;padding:11px;border:0;border-radius:9px;background:#d9501f;color:#fff;font:600 15px system-ui;cursor:pointer}
-.err{margin-top:14px;color:#b42318;font-size:14px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0f171b;color:#e9f0ee;font:16px/1.5 Geologica,system-ui,-apple-system,sans-serif}
+form{width:min(380px,90vw)}
+.arches{display:flex;gap:7px;margin-bottom:30px}.arches i{flex:1;height:46px;border-radius:99px 99px 0 0;background:#213138}.arches i:nth-child(3n+1){background:#f2ae49}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 22px}label{display:block;font-size:15px;color:#b1bfc0;margin:16px 0 6px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #31444c;background:#172329;color:inherit;font:inherit}
+input:focus{outline:2px solid #f2ae49;border-color:transparent}
+button{margin-top:24px;width:100%;padding:13px;border:0;border-radius:12px;background:#f2ae49;color:#1d1405;font:600 16px Geologica,system-ui,sans-serif;cursor:pointer}
+.err{margin-top:16px;color:#ff9a8a;font-size:15px}
 </style></head><body>
 <form method="post" action="/admin/login">
-<h1>Admin panel</h1>
+<div class="arches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<h1>ismat.online boshqaruvi</h1>
 <label for="e">Email</label><input id="e" name="email" type="email" autocomplete="username" required autofocus>
 <label for="p">Parol</label><input id="p" name="password" type="password" autocomplete="current-password" required>
 <button type="submit">Kirish</button>

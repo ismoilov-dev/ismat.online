@@ -398,6 +398,8 @@ ${posts.map(p => `<item><title>${esc(p.title)}</title><link>${SITE}/blog/${p.slu
 const urls = ["", "blog/", ...posts.map(p => `blog/${p.slug}/`), ...Object.keys(tags).map(t => `blog/tag/${slugify(t)}/`)];
 // tashriflar faqat shu sahifalar uchun hisoblanadi
 write("netlify/functions/pages.generated.json", JSON.stringify(urls.map(u => `/${u}`)));
+write("worker/pages.generated.json", JSON.stringify(urls.map(u => `/${u}`)));
+write(`${OUT}/_redirects`, "/lab/* / 301\n");
 // admin paneldagi ro'yxat, qoralamalar bilan
 write(`${OUT}/admin/posts.json`, JSON.stringify(allPosts.map(p => ({
   id: p.id, title: p.title, date: iso(p.date), lang: p.lang, tags: p.tags, minutes: p.minutes, draft: p.draft, path: `/blog/${p.slug}/`

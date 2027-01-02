@@ -1,7 +1,7 @@
 # ismat.live
 
 Shaxsiy sayt: portfolio va blog.
-Server kerak emas: statik sayt Netlify'da turadi, tashriflar statistikasi Netlify Function orqali ishlaydi, blog Decap CMS admin panelidan yoziladi.
+Server kerak emas: statik sayt Cloudflare'da turadi, tashriflar statistikasi Cloudflare Worker orqali ishlaydi, blog Decap CMS admin panelidan yoziladi.
 
 Hamma narsa admin paneldan boshqariladi: blog, loyihalar, tajriba va profil.
 
@@ -50,7 +50,7 @@ npm run dev        # http://localhost:5173
 
 ## Deploy: Cloudflare (Workers + static assets)
 
-Repo Cloudflare'ning yangi Workers oqimi uchun tayyor: `wrangler.toml` statik saytni (`dist/`) va `worker/index.js` ni ulaydi. Worker `/api/auth` + `/api/callback` (Decap uchun GitHub OAuth) va `/admin` (parol) ni boshqaradi. Kod `functions/` papkasida turadi.
+Repo Cloudflare'ning yangi Workers oqimi uchun tayyor: `wrangler.toml` statik saytni (`dist/`) va `worker/index.js` ni ulaydi. Worker `/api/auth` + `/api/callback` (Decap uchun GitHub OAuth) `/admin` (parol) va tashriflar hisobini (`worker/visits.js`, Durable Object bazasi) boshqaradi. Kod `functions/` papkasida turadi.
 
 1. dash.cloudflare.com → **Workers & Pages → Create application → Continue with GitHub** → `ismoilov-dev/ismat.online`.
 2. Project name `ismat-online` (`wrangler.toml` dagi `name` bilan bir xil bo'lsin). Build command `npm run build`. Deploy command standart: `npx wrangler deploy`.
